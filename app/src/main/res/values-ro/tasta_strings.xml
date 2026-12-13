@@ -42,6 +42,7 @@
     <string name="tasta_gif_tab_stickers">Stickere</string>
     <string name="tasta_gif_search_klipy">Search KLIPY</string>
     <string name="tasta_gif_search_giphy">Search GIPHY</string>
+    <string name="tasta_gif_search_tenor">Search Tenor</string>
     <string name="tasta_gif_search">Caută</string>
     <string name="tasta_gif_trending">Populare</string>
     <string name="tasta_gif_no_recent">GIF-urile pe care le trimiți apar aici.</string>
@@ -49,6 +50,7 @@
     <string name="tasta_gif_no_key">Ca să cauți GIF-uri, adaugă o cheie API KLIPY gratuită. Atinge aici ca să deschizi Setări → GIF-uri și stickere.</string>
     <string name="tasta_gif_nothing_found">Nu am găsit nimic.</string>
     <string name="tasta_gif_load_failed">Nu am putut încărca GIF-urile. Verifică conexiunea la internet, apoi atinge aici ca să încerci din nou.</string>
+    <string name="tasta_gif_key_rejected">%1$s a refuzat cheia API. Atinge aici ca s-o schimbi în Setări → GIF-uri și stickere.</string>
     <string name="tasta_gif_sent_link">Aplicația nu primește GIF-uri de la tastatură, așa că am trimis linkul.</string>
     <string name="tasta_gif_copied">Am copiat GIF-ul. Ține apăsat în caseta de text, apoi atinge Lipește.</string>
     <string name="tasta_gif_send_failed">Nu am putut trimite GIF-ul.</string>
@@ -62,9 +64,10 @@
     <string name="tasta_gif_provider">Furnizor</string>
     <string name="tasta_gif_klipy_key">Cheie API KLIPY</string>
     <string name="tasta_gif_giphy_key">Cheie API GIPHY</string>
+    <string name="tasta_gif_tenor_key">Cheie API Tenor (doar chei existente)</string>
     <string name="tasta_gif_key_missing">Lipsește: panoul arată doar GIF-urile recente și preferate</string>
     <string name="tasta_gif_get_key">Obține o cheie API gratuită</string>
-    <string name="tasta_gif_get_key_summary">Tenor și-a închis API-ul public pe 30 iunie 2026. KLIPY l-a înlocuit și dă chei gratuite. Intră în cont, adaugă o platformă și copiază cheia aici.</string>
+    <string name="tasta_gif_get_key_summary">Tenor și-a închis API-ul public pe 30 iunie 2026. Gboard îl mai folosește doar prin Google. KLIPY l-a înlocuit și dă chei gratuite. Intră în cont, adaugă o platformă și copiază cheia aici. Dacă ai încă o cheie Tenor care merge, alege Tenor mai sus.</string>
     <string name="tasta_gif_content_filter">Filtru de conținut</string>
     <string name="tasta_gif_filter_high">Strict</string>
     <string name="tasta_gif_filter_medium">Moderat</string>

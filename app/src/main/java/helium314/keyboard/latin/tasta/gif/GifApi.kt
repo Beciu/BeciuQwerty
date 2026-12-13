@@ -3,6 +3,7 @@ package helium314.keyboard.latin.tasta.gif
 
 import android.content.Context
 import android.net.Uri
+import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.prefs
 import kotlinx.serialization.Serializable
@@ -35,24 +36,30 @@ data class GifItem(
     val aspect: Float get() = if (preview.w > 0 && preview.h > 0) preview.h.toFloat() / preview.w else 1f
 }
 
+/** the provider refused the API key (wrong, expired or shut down) */
+class KeyRejectedException(message: String) : IOException(message)
+
 data class GifPage(val items: List<GifItem>, val next: String?)
 
 data class GifCategory(val name: String, val searchTerm: String, val image: String?)
 
 /**
- * Client for the Tenor v2 protocol. Tenor's own public API was shut down on 30 June 2026,
- * so this talks to the providers that kept that protocol: KLIPY (default) and GIPHY.
+ * Client for the Tenor v2 protocol. Gboard still uses Tenor through Google's own access; Tenor's
+ * public API closed on 30 June 2026, so KLIPY (default) and GIPHY speak the same protocol, and
+ * Tenor stays as a choice for people whose existing key still works.
  */
 object GifApi {
     private const val TAG = "GifApi"
     const val PREF_PROVIDER = "tasta_gif_provider"
     const val PREF_KLIPY_KEY = "tasta_gif_klipy_key"
     const val PREF_GIPHY_KEY = "tasta_gif_giphy_key"
+    const val PREF_TENOR_KEY = "tasta_gif_tenor_key"
     const val PREF_CONTENT_FILTER = "tasta_gif_content_filter"
 
-    enum class Provider(val base: String, val label: String) {
-        KLIPY("https://api.klipy.com/v2", "KLIPY"),
-        GIPHY("https://api.giphy.com/v2", "GIPHY"),
+    enum class Provider(val base: String, val label: String, val keyPref: String, val keyUrl: String, val searchHint: Int) {
+        KLIPY("https://api.klipy.com/v2", "KLIPY", PREF_KLIPY_KEY, "https://partner.klipy.com/", R.string.tasta_gif_search_klipy),
+        GIPHY("https://api.giphy.com/v2", "GIPHY", PREF_GIPHY_KEY, "https://developers.giphy.com/dashboard/", R.string.tasta_gif_search_giphy),
+        TENOR("https://tenor.googleapis.com/v2", "Tenor", PREF_TENOR_KEY, "https://console.cloud.google.com/apis/credentials", R.string.tasta_gif_search_tenor),
     }
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -61,7 +68,7 @@ object GifApi {
         runCatching { Provider.valueOf(context.prefs().getString(PREF_PROVIDER, Provider.KLIPY.name)!!) }.getOrDefault(Provider.KLIPY)
 
     fun apiKey(context: Context, provider: Provider = provider(context)): String =
-        context.prefs().getString(if (provider == Provider.KLIPY) PREF_KLIPY_KEY else PREF_GIPHY_KEY, "")!!.trim()
+        context.prefs().getString(provider.keyPref, "")!!.trim()
 
     fun hasKey(context: Context) = apiKey(context).isNotEmpty()
 
@@ -95,6 +102,8 @@ object GifApi {
             val code = conn.responseCode
             if (code != 200) {
                 val err = conn.errorStream?.bufferedReader()?.use { it.readText() }?.take(300)
+                if (code in 400..404 && err?.contains("key", ignoreCase = true) == true)
+                    throw KeyRejectedException("HTTP $code from ${provider.label}: $err")
                 throw IOException("HTTP $code from ${provider.label}: $err")
             }
             val text = conn.inputStream.bufferedReader().use { it.readText() }
@@ -129,7 +138,7 @@ object GifApi {
 
     /** tells the provider which item was sent (KLIPY/Tenor protocol), best effort */
     fun registerShare(context: Context, item: GifItem, query: String?) {
-        if (provider(context) != Provider.KLIPY) return
+        if (provider(context) == Provider.GIPHY) return
         runCatching { get(context, "/registershare", mapOf("id" to item.id, "q" to query)) }
             .onFailure { Log.w(TAG, "registershare failed: $it") }
     }

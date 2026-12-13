@@ -34,14 +34,14 @@ fun GifSettingsScreen(onClickBack: () -> Unit) {
     val prefs = LocalContext.current.prefs()
     val b = (LocalContext.current.getActivity() as? SettingsActivity)?.prefChanged?.collectAsState()
     if ((b?.value ?: 0) < 0) Log.v("irrelevant", "trigger recomposition on preference change")
-    val provider = prefs.getString(GifApi.PREF_PROVIDER, GifApi.Provider.KLIPY.name)
+    val provider = GifApi.provider(LocalContext.current)
     SearchSettingsScreen(
         onClickBack = onClickBack,
         title = stringResource(R.string.gif),
         settings = listOf(
             R.string.tasta_gif_settings_about,
             GifApi.PREF_PROVIDER,
-            if (provider == GifApi.Provider.GIPHY.name) GifApi.PREF_GIPHY_KEY else GifApi.PREF_KLIPY_KEY,
+            provider.keyPref,
             KEY_GET_KLIPY_KEY,
             GifApi.PREF_CONTENT_FILTER,
             GifSender.PREF_FALLBACK,
@@ -79,11 +79,11 @@ fun createGifSettings(context: Context) = listOf(
     },
     Setting(context, GifApi.PREF_KLIPY_KEY, R.string.tasta_gif_klipy_key) { ApiKeyPreference(it) },
     Setting(context, GifApi.PREF_GIPHY_KEY, R.string.tasta_gif_giphy_key) { ApiKeyPreference(it) },
+    Setting(context, GifApi.PREF_TENOR_KEY, R.string.tasta_gif_tenor_key) { ApiKeyPreference(it) },
     Setting(context, KEY_GET_KLIPY_KEY, R.string.tasta_gif_get_key, R.string.tasta_gif_get_key_summary) {
         val ctx = LocalContext.current
         Preference(name = it.title, description = it.description, onClick = {
-            val provider = ctx.prefs().getString(GifApi.PREF_PROVIDER, GifApi.Provider.KLIPY.name)
-            val url = if (provider == GifApi.Provider.GIPHY.name) "https://developers.giphy.com/dashboard/" else "https://partner.klipy.com/"
+            val url = GifApi.provider(ctx).keyUrl
             runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         })
     },

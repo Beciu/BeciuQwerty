@@ -1,95 +1,83 @@
 # BeciuQwerty
 
-Tastatură Android open source, cu aranjament QWERTY, făcută pentru cine scrie mult în română. Pornește de la [HeliBoard](https://github.com/Helium314/HeliBoard) și adaugă funcțiile din Gboard care îi lipseau. În aplicație, numele tastaturii este deocamdată **Tasta**.
+An open source QWERTY keyboard for Android, made for people who type a lot in Romanian. It starts from [HeliBoard](https://github.com/Helium314/HeliBoard) and adds the Gboard features it was missing. Inside the app the keyboard is called Tasta for now.
 
-[English summary below](#english)
+## What it adds to HeliBoard
 
-## Ce face în plus față de HeliBoard
+### Autocorrect leaves real words alone
 
-### Corectarea automată îți lasă cuvintele în pace
+If you type a word that is in the dictionary, the keyboard does not swap it for a different word. Type "e", press space, and it stays "e" instead of turning into "eu". A single letter is never changed into another word.
 
-Dacă scrii un cuvânt care există în dicționar, tastatura nu îl înlocuiește cu alt cuvânt. Scrii „e”, apeși spațiu și rămâne „e”, nu devine „eu”. O literă singură nu se schimbă niciodată în alt cuvânt.
+The keyboard still adds missing diacritics, such as "sa" → "să" or "si" → "și", but only when the sentence makes it clear that this is what you meant.
 
-Tastatura adaugă în continuare diacriticele lipsă, de exemplu „sa” → „să” sau „si” → „și”. Face asta doar când propoziția arată clar că asta vrei.
+The setting is called *Keep real words as typed*, under Settings → Text correction.
 
-Regula se numește *Păstrează cuvintele corecte* și este în Setări → Corectarea textului.
+### A new Romanian dictionary
 
-### Dicționar român nou
+The dictionary has the same words as HeliBoard's, but the frequencies come from Romanian subtitles (OpenSubtitles), so the words people use in everyday speech rank higher in suggestions. It also has word pairs, which help the keyboard guess the next word. Hyphenated forms ("într-o", "s-a", "n-am") are included, and the old cedilla letters ş and ţ were replaced with the correct comma-below ș and ț.
 
-Dicționarul are aceleași cuvinte ca cel din HeliBoard, dar frecvențele vin din subtitrări în română (OpenSubtitles). Așa, cuvintele din vorbirea de zi cu zi urcă în sugestii. Dicționarul are și perechi de cuvinte, ca tastatura să ghicească mai bine cuvântul următor. Formele cu cratimă („într-o”, „s-a”, „n-am”) sunt incluse, iar ş și ţ cu sedilă au devenit ș și ț cu virgulă.
+### Words you keep undoing stop being suggested
 
-### Cuvintele pe care le tot anulezi dispar din sugestii
+When the keyboard corrects a word and you press backspace right after, the correction is undone. The keyboard counts these undos. After 3 of them, the word goes on the *Excluded words* list: it is no longer suggested or used for corrections. You can still type it yourself, and what you typed stays as it is.
 
-Dacă tastatura îți corectează un cuvânt și tu apeși ștergere imediat după, corectarea se anulează. Tastatura numără aceste anulări. După 3 anulări, cuvântul ajunge în lista *Cuvinte excluse*. De atunci nu mai apare în sugestii și nu mai este folosit la corectare. Îl poți scrie în continuare singur, iar ce ai scris tu rămâne neschimbat.
+The list is under Settings → Text correction → Excluded words. There you can:
 
-Lista este în Setări → Corectarea textului → Cuvinte excluse. Acolo poți:
+- see why each word was excluded;
+- allow a word again;
+- exclude a word by hand;
+- choose how many undos it takes to exclude a word.
 
-- vedea de ce a fost exclus fiecare cuvânt;
-- permite din nou un cuvânt;
-- exclude un cuvânt de mână;
-- alege după câte anulări se exclude un cuvânt.
+Removing a word from the suggestion bar (touch and hold it, then the bin) also excludes it.
 
-### GIF-uri și stickere trimise direct în aplicație
+### GIFs and stickers sent straight into the app
 
-Butonul GIF din bara de instrumente deschide un panou cu căutare, GIF-uri recente, populare, stickere și preferate. Cuvintele pentru căutare le scrii cu tastele tastaturii, ca în Gboard.
+The GIF button in the toolbar opens a panel with search, recent and trending GIFs, stickers and favourites. You type the search with the keyboard's own keys, as in Gboard.
 
-Când atingi un GIF, tastatura îl trimite ca imagine în aplicația deschisă, dacă aplicația acceptă imagini de la tastatură. Dacă nu acceptă, tastatura trimite linkul GIF-ului sau îl copiază, ca să-l poți lipi. Alegi varianta în Setări → GIF-uri și stickere. Discord, Element și TeamSpeak primesc mereu linkul, pentru că îl afișează ca GIF.
+When you tap a GIF, the keyboard sends it into the open app as an image, if the app accepts images from keyboards. If it doesn't, the keyboard either sends the GIF's link or copies it so you can paste it. You pick which one under Settings → GIFs and stickers. Discord, Element, TeamSpeak, Steam, Revolt and Guilded always get the link in that case, because they show links as GIFs.
 
-Tenor și-a închis API-ul public pe 30 iunie 2026, așa că GIF-urile vin de la [KLIPY](https://klipy.com), care a preluat locul lui Tenor. Opțional, poți folosi GIPHY. Ai nevoie de o cheie API gratuită:
+Gboard still gets its GIFs from Tenor, but through access that Google gives only to its own apps. Tenor's public API closed on 30 June 2026, so this keyboard uses [KLIPY](https://klipy.com), which speaks the same protocol and was made as Tenor's replacement. You can also choose GIPHY, or Tenor if you have an older key that still works. You need a free API key:
 
-1. Fă-ți cont pe [partner.klipy.com](https://partner.klipy.com).
-2. Adaugă o platformă și copiază cheia API.
-3. Deschide Setări → GIF-uri și stickere → Cheie API KLIPY și lipește cheia.
+1. Create an account at [partner.klipy.com](https://partner.klipy.com).
+2. Add a platform and copy its API key.
+3. Open Settings → GIFs and stickers → KLIPY API key and paste the key.
 
-Tastatura folosește internetul doar pentru panoul de GIF-uri. Fără o cheie API, panoul arată doar GIF-urile recente și preferate.
+The GIF panel is the only part of the keyboard that uses the internet. Without a key, it shows only your recent GIFs and favourites.
 
-### Tastare gestuală open source
+### Open source glide typing
 
-Poți scrie trăgând degetul peste litere, fără biblioteca închisă de la Google pe care o cere HeliBoard. Decodorul este scris de la zero și folosește cuvintele din dicționarul principal. Pornește tastarea gestuală din Setări → Tastare gestuală.
+You can type by sliding your finger across the letters without the closed Google library that HeliBoard needs for this. The decoder was written from scratch and uses the words in the main dictionary. Turn it on under Settings → Gesture Typing.
 
-## Instalare
+## Install
 
-1. Descarcă fișierul APK din [Releases](../../releases/latest).
-2. Deschide-l pe telefon și permite instalarea din această sursă, dacă telefonul îți cere.
-3. Deschide aplicația Tasta și urmează pașii: activează tastatura, apoi alege-o ca tastatură implicită.
+1. Download the APK from [Releases](../../releases/latest).
+2. Open it on your phone and allow installs from that source if the phone asks.
+3. Open the Tasta app and follow the steps: enable the keyboard, then pick it as your default keyboard.
 
-Restul funcțiilor sunt cele din HeliBoard: istoric clipboard, emoji cu căutare, mod pentru o mână, tastatură plutitoare, rând de cifre, teme și altele.
+Everything else comes from HeliBoard: clipboard history, emoji search, one-handed mode, floating keyboard, number row, themes and more.
 
-## Ce a fost testat
+## What was tested
 
-Toate testele au rulat pe un emulator Android 16. Nu am testat încă pe un telefon real.
+All tests ran on an Android 16 emulator. Nothing has been tested on a real phone yet.
 
-- Corectarea: „e” rămâne „e”; după 3 anulări, „mâine” intră în lista de cuvinte excluse, iar „maine” rămâne cum l-ai scris.
-- GIF-uri în Element: GIF-ul a ajuns în conversație ca imagine animată (`image/gif`), pe un server Matrix local.
-- GIF-uri în alte câmpuri: link trimis într-un câmp care primește doar text, căutare, stickere.
-- Tastare gestuală: 38 de cuvinte românești recunoscute corect din 40.
+- Autocorrect: "e" stays "e"; after 3 undos, "mâine" goes on the excluded list and "maine" stays as typed.
+- GIFs in Element: the GIF arrived in the chat as an animated image (`image/gif`) on a local Matrix server.
+- GIFs in other fields: link sent into a text-only field, search, stickers.
+- Glide typing: 38 of 40 Romanian words recognised correctly.
 
-Testele cu GIF-uri au folosit un server de test, nu KLIPY. WhatsApp, Instagram, Discord și TeamSpeak nu au fost testate, pentru că cer cont. Pentru ele, rezultatul depinde de ce acceptă fiecare aplicație.
+The GIF tests used a local test server instead of KLIPY. WhatsApp, Instagram, Discord and TeamSpeak were not tested because they need accounts. How they behave depends on what each app accepts.
 
-## Compilare
+## Build
 
-Ai nevoie de Android SDK și NDK. Proiectul se compilează ca orice proiect Gradle:
+You need the Android SDK and NDK. It builds like any Gradle project:
 
 ```sh
 ./gradlew assembleRelease
 ```
 
-Fișierul `tools/build-in-docker.sh` compilează proiectul într-un container Docker care are deja SDK-ul.
+`tools/build-in-docker.sh` builds it inside a Docker container that already has the SDK.
 
-## Licență și mulțumiri
+## License and credits
 
-Codul este licențiat GPL-3.0, ca HeliBoard. Vezi [LICENSE](LICENSE).
+The code is GPL-3.0, like HeliBoard. See [LICENSE](LICENSE).
 
-Tastatura se bazează pe [HeliBoard](https://github.com/Helium314/HeliBoard), care se bazează pe [OpenBoard](https://github.com/openboard-team/openboard) și pe tastatura AOSP. Codul AOSP este licențiat Apache 2.0 ([LICENSE-Apache-2.0](LICENSE-Apache-2.0)). Iconița este licențiată CC BY-SA 4.0 ([LICENSE-CC-BY-SA-4.0](LICENSE-CC-BY-SA-4.0)). Frecvențele cuvintelor românești vin din corpusul OpenSubtitles.
-
-## English
-
-BeciuQwerty (called Tasta inside the app) is an open source QWERTY keyboard for Android, built on HeliBoard and tuned for Romanian. It adds:
-
-- autocorrect that keeps any word that is in the dictionary, so "e" stays "e" instead of turning into "eu";
-- a Romanian dictionary re-weighted with OpenSubtitles frequencies, with word pairs for next-word prediction;
-- automatic exclusion of a word after you undo its correction 3 times, with a list in settings where you can allow it again;
-- a GIF and sticker panel (KLIPY or GIPHY, free API key needed) that sends GIFs as images where the app accepts them, and falls back to the link or the clipboard;
-- open source glide typing that does not need Google's closed library.
-
-Tested on an Android 16 emulator only. A GIF sent from the keyboard arrived in Element as an animated image; WhatsApp, Instagram, Discord and TeamSpeak are untested. GPL-3.0, like HeliBoard.
+The keyboard is based on [HeliBoard](https://github.com/Helium314/HeliBoard), which is based on [OpenBoard](https://github.com/openboard-team/openboard) and the AOSP keyboard. The AOSP code is Apache 2.0 ([LICENSE-Apache-2.0](LICENSE-Apache-2.0)). The icon is CC BY-SA 4.0 ([LICENSE-CC-BY-SA-4.0](LICENSE-CC-BY-SA-4.0)). The Romanian word frequencies come from the OpenSubtitles corpus.

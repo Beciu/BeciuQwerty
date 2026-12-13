@@ -41,6 +41,7 @@
     <string name="tasta_gif_tab_stickers">Stickers</string>
     <string name="tasta_gif_search_klipy">Search KLIPY</string>
     <string name="tasta_gif_search_giphy">Search GIPHY</string>
+    <string name="tasta_gif_search_tenor">Search Tenor</string>
     <string name="tasta_gif_search">Search</string>
     <string name="tasta_gif_trending">Trending</string>
     <string name="tasta_gif_no_recent">GIFs you send show up here.</string>
@@ -48,6 +49,7 @@
     <string name="tasta_gif_no_key">To search GIFs, add a free KLIPY API key. Tap here to open Settings → GIFs and stickers.</string>
     <string name="tasta_gif_nothing_found">Nothing found.</string>
     <string name="tasta_gif_load_failed">Couldn\'t load GIFs. Check your internet connection, then tap here to try again.</string>
+    <string name="tasta_gif_key_rejected">The %1$s API key was rejected. Tap here to change it in Settings → GIFs and stickers.</string>
     <string name="tasta_gif_sent_link">This app doesn\'t take GIFs from keyboards, so the link was sent.</string>
     <string name="tasta_gif_copied">GIF copied. Touch and hold the text box, then tap Paste.</string>
     <string name="tasta_gif_send_failed">Couldn\'t send the GIF.</string>
@@ -61,9 +63,10 @@
     <string name="tasta_gif_provider">Provider</string>
     <string name="tasta_gif_klipy_key">KLIPY API key</string>
     <string name="tasta_gif_giphy_key">GIPHY API key</string>
+    <string name="tasta_gif_tenor_key">Tenor API key (existing keys only)</string>
     <string name="tasta_gif_key_missing">Not set: the GIF panel can only show recent and favourite GIFs</string>
     <string name="tasta_gif_get_key">Get a free API key</string>
-    <string name="tasta_gif_get_key_summary">Tenor closed its public API on 30 June 2026. KLIPY took its place and gives free keys. Sign in, add a platform, copy the key here.</string>
+    <string name="tasta_gif_get_key_summary">Tenor closed its public API on 30 June 2026 and Gboard now uses it through Google alone. KLIPY took its place and gives free keys. Sign in, add a platform, copy the key here. If you still have a working Tenor key, choose Tenor above.</string>
     <string name="tasta_gif_content_filter">Content filter</string>
     <string name="tasta_gif_filter_high">Strict</string>
     <string name="tasta_gif_filter_medium">Moderate</string>

@@ -15,7 +15,9 @@ open engine Gboard grew out of). Everything here stays GPL-3.0, credits kept.
 - **Tenor's public API was shut down on 30 June 2026** (keys stopped 13 Jan 2026).
   Only Google's own apps still get Tenor. So: GIFs come from **KLIPY** (free, Tenor-v2
   compatible API at `api.klipy.com/v2`, made as the Tenor replacement) with **GIPHY**
-  v2 as an alternative. One client speaks the Tenor v2 protocol to both.
+  v2 as an alternative. One client speaks the Tenor v2 protocol to all of them; Tenor itself
+  (`tenor.googleapis.com/v2`) stays selectable for anyone with a key Google still honours
+  (checked 2026-12-13: v2 still validates keys, v1 answers "discontinued").
   KLIPY rule: the search box must say "Search KLIPY".
 - Bundled `main_ro.dict` comes from news/web text, **has no word pairs**, and ranks
   `eu` (f=111) above `e` (f=88). In spoken Romanian (OpenSubtitles) `e` is the 7th most

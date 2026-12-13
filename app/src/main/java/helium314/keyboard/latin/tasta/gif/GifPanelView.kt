@@ -242,7 +242,7 @@ class GifPanelView(context: Context, private val ime: LatinIME) : LinearLayout(c
     private fun updateSearchBox() {
         val q = GifSearch.lastQuery
         searchBox.text = if (tab == Tab.SEARCH && q.isNotEmpty()) q
-            else context.getString(if (GifApi.provider(context) == GifApi.Provider.KLIPY) R.string.tasta_gif_search_klipy else R.string.tasta_gif_search_giphy)
+            else context.getString(GifApi.provider(context).searchHint)
     }
 
     private val categories = mutableListOf<GifCategory>()
@@ -341,7 +341,10 @@ class GifPanelView(context: Context, private val ime: LatinIME) : LinearLayout(c
                     if (items.isEmpty()) showMessage(context.getString(R.string.tasta_gif_nothing_found))
                 }.onFailure {
                     Log.w("GifPanel", "loading failed: $it")
-                    if (items.isEmpty()) {
+                    if (items.isEmpty() && it is KeyRejectedException) {
+                        showMessage(context.getString(R.string.tasta_gif_key_rejected, GifApi.provider(context).label))
+                        message.setOnClickListener { openSettings() }
+                    } else if (items.isEmpty()) {
                         showMessage(context.getString(R.string.tasta_gif_load_failed))
                         message.setOnClickListener { load(true) }
                     }

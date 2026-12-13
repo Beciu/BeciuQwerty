@@ -150,7 +150,7 @@ object GifSearch {
 
         fun update(query: String, typing: Boolean) {
             if (query.isEmpty()) {
-                text.text = context.getString(if (GifApi.provider(context) == GifApi.Provider.KLIPY) R.string.tasta_gif_search_klipy else R.string.tasta_gif_search_giphy)
+                text.text = context.getString(GifApi.provider(context).searchHint)
                 text.setTextColor(ColorUtils.setAlphaComponent(textColor, 0x99))
                 text.setTypeface(null, Typeface.NORMAL)
             } else {
