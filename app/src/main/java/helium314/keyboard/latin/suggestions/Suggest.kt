@@ -228,11 +228,11 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         // Tasta: the user undid an autocorrection of this word often enough: leave it alone
         if (consideredWord.isNotEmpty() && ExcludedWords.isKeptAsTyped(consideredWord)) return false to false
         // Tasta: keep what the user typed when it is a real word (or a single letter, like Romanian "e" = "este").
-        // Only adding diacritics is still allowed (sa -> să), and only if the checks below agree.
+        // Only respelling the same word is still allowed (sa -> să, i -> I, ill -> I'll), if the checks below agree.
         if (Settings.getValues().mKeepValidWords && firstSuggestionInContainer != null && consideredWord.isNotEmpty()) {
             val typedIsValid = typedWordInfo != null && typedWordInfo.sourceDict.mDictType != Dictionary.TYPE_USER_TYPED
             val singleLetter = consideredWord.codePointCount(0, consideredWord.length) == 1
-            if ((typedIsValid || singleLetter) && !TastaText.isDiacriticVariant(consideredWord, firstSuggestionInContainer.word))
+            if ((typedIsValid || singleLetter) && !TastaText.isSpellingVariant(consideredWord, firstSuggestionInContainer.word))
                 return false to false
             // Tasta: typed without diacritics and the version with diacritics is clearly more common
             // (sa -> să, si -> și, in -> în), but not when both are common (ca / că)

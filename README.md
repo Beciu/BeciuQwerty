@@ -60,7 +60,7 @@ Everything else comes from HeliBoard: clipboard history, emoji search, one-hande
 All tests ran on an Android 16 emulator. Nothing has been tested on a real phone yet.
 
 - Autocorrect: "e" stays "e"; after 3 undos, "mâine" goes on the excluded list and "maine" stays as typed.
-- GIFs in Element: the GIF arrived in the chat as an animated image (`image/gif`) on a local Matrix server.
+- GIFs in Element and Element X: the GIF arrived in the chat as an animated image (`image/gif`) on a local Matrix server. Element shows a preview first; Element X sends it right away.
 - GIFs in other fields: link sent into a text-only field, search, stickers.
 - Glide typing: 38 of 40 Romanian words recognised correctly.
 

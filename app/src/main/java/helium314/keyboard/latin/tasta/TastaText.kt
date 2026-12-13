@@ -19,4 +19,12 @@ object TastaText {
         val s = suggestion.lowercase(Locale.ROOT)
         return t != s && strip(t) == strip(s)
     }
+
+    /** true if [suggestion] is the same word as [typed], spelled with other case, diacritics or apostrophes
+     *  (i -> I, ill -> I'll, sa -> să), so replacing it does not change which word the user meant */
+    @JvmStatic
+    fun isSpellingVariant(typed: String, suggestion: String): Boolean {
+        fun letters(w: String) = strip(w).replace("'", "").replace("\u2019", "")
+        return typed != suggestion && letters(typed) == letters(suggestion)
+    }
 }

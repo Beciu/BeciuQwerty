@@ -102,7 +102,8 @@ object GifApi {
             val code = conn.responseCode
             if (code != 200) {
                 val err = conn.errorStream?.bufferedReader()?.use { it.readText() }?.take(300)
-                if (code in 400..404 && err?.contains("key", ignoreCase = true) == true)
+                // GIPHY answers a bad key with a bare 401; KLIPY (404) and Tenor (400) say "key" in the body
+                if (code == 401 || code == 403 || (code in 400..404 && err?.contains("key", ignoreCase = true) == true))
                     throw KeyRejectedException("HTTP $code from ${provider.label}: $err")
                 throw IOException("HTTP $code from ${provider.label}: $err")
             }

@@ -63,6 +63,8 @@ class SuggestTest {
         tapTypingSuggestions = suggestionResults(emptyList())
         glideTypingSuggestions = suggestionResults(emptyList())
         nextWordSuggestions = suggestionResults(emptyList())
+        // Tasta: without the closed glide library, gestures go to TastaGlide and skip this test's fake facilitator
+        helium314.keyboard.latin.utils.JniUtils.sHaveGestureLib = true
     }
 
     @Test fun `'on' to 'in' if 'in' was used before in this context`() {
@@ -157,6 +159,19 @@ class SuggestTest {
             confidenceModest
         )
         assert(result.last()) // should be corrected
+    }
+
+    @Test fun `Tasta - Romanian 'e' (este) is not replaced by 'eu'`() {
+        val ro = Locale("ro")
+        val result = shouldBeAutoCorrected(
+            "e",
+            listOf(suggestion("eu", Int.MAX_VALUE, ro), suggestion("e", 1500000, ro)),
+            null,
+            null,
+            ro,
+            confidenceVeryAggressive
+        )
+        assert(!result.last()) // a real word or single letter is kept, even with very aggressive autocorrect
     }
 
     @Test fun `no English 'in' instead of French 'un' when typing in French`() {
