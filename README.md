@@ -60,10 +60,11 @@ Restul funcțiilor sunt cele din HeliBoard: istoric clipboard, emoji cu căutare
 Toate testele au rulat pe un emulator Android 16. Nu am testat încă pe un telefon real.
 
 - Corectarea: „e” rămâne „e”; după 3 anulări, „mâine” intră în lista de cuvinte excluse, iar „maine” rămâne cum l-ai scris.
-- GIF-uri: trimise ca imagine într-o aplicație de test, link trimis într-un câmp care primește doar text, căutare, stickere.
+- GIF-uri în Element: GIF-ul a ajuns în conversație ca imagine animată (`image/gif`), pe un server Matrix local.
+- GIF-uri în alte câmpuri: link trimis într-un câmp care primește doar text, căutare, stickere.
 - Tastare gestuală: 38 de cuvinte românești recunoscute corect din 40.
 
-WhatsApp, Instagram, Discord și celelalte aplicații de chat nu au fost instalate pe emulator. Pentru ele, comportamentul depinde de ce acceptă fiecare aplicație.
+Testele cu GIF-uri au folosit un server de test, nu KLIPY. WhatsApp, Instagram, Discord și TeamSpeak nu au fost testate, pentru că cer cont. Pentru ele, rezultatul depinde de ce acceptă fiecare aplicație.
 
 ## Compilare
 
@@ -91,4 +92,4 @@ BeciuQwerty (called Tasta inside the app) is an open source QWERTY keyboard for 
 - a GIF and sticker panel (KLIPY or GIPHY, free API key needed) that sends GIFs as images where the app accepts them, and falls back to the link or the clipboard;
 - open source glide typing that does not need Google's closed library.
 
-Tested on an Android 16 emulator only. GPL-3.0, like HeliBoard.
+Tested on an Android 16 emulator only. A GIF sent from the keyboard arrived in Element as an animated image; WhatsApp, Instagram, Discord and TeamSpeak are untested. GPL-3.0, like HeliBoard.
