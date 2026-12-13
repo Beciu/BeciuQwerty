@@ -135,6 +135,9 @@ public interface DictionaryFacilitator {
 
     boolean isValidSuggestionWord(final String word);
 
+    /** Tasta: unigram frequency (0-255) of the word in the main dictionary of the current language, -1 if unknown */
+    default int getMainDictFrequency(final String word) { return -1; }
+
     void clearUserHistoryDictionary(final Context context);
 
     @NonNull List<DictionaryStats> getDictionaryStats(final Context context);

@@ -63,12 +63,13 @@ class Setting(
 
 // intentionally not putting individual debug settings in here so user knows the context
 private fun createSettings(context: Context) = createAboutSettings(context) + createAppearanceSettings(context) +
-        createCorrectionSettings(context) + createPreferencesSettings(context) + createToolbarSettings(context) +
+        createCorrectionSettings(context) + helium314.keyboard.settings.screens.createGifSettings(context) + createPreferencesSettings(context) + createToolbarSettings(context) +
         createLayoutSettings(context) + createAdvancedSettings(context) +
-        if (JniUtils.sHaveGestureLib) createGestureTypingSettings(context) else emptyList()
+        createGestureTypingSettings(context) // Tasta: always, see TastaGlide
 
 object SettingsWithoutKey {
     const val EDIT_PERSONAL_DICTIONARY = "edit_personal_dictionary"
+    const val EXCLUDED_WORDS = "tasta_excluded_words_screen"
     const val APP = "app"
     const val VERSION = "version"
     const val LICENSE = "license"

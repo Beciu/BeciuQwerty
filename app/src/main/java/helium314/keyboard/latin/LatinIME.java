@@ -772,6 +772,9 @@ public class LatinIME extends InputMethodService implements
 
     void onStartInputViewInternal(EditorInfo editorInfo, boolean restarting) {
         super.onStartInputView(editorInfo, restarting);
+        helium314.keyboard.latin.tasta.gif.GifSearch.reset();
+        if (!JniUtils.sHaveGestureLib && Settings.getValues().mGestureInputEnabled)
+            helium314.keyboard.latin.tasta.glide.TastaGlide.prepare(this, mDictionaryFacilitator.getMainLocale());
 
         setGestureDataGatheringMode(editorInfo, restarting);
 
@@ -944,6 +947,7 @@ public class LatinIME extends InputMethodService implements
 
     void onFinishInputViewInternal(final boolean finishingInput) {
         super.onFinishInputView(finishingInput);
+        helium314.keyboard.latin.tasta.gif.GifSearch.reset();
         Log.i(TAG, "onFinishInputView");
         cleanupInternalStateForFinishInput();
     }
@@ -1243,6 +1247,11 @@ public class LatinIME extends InputMethodService implements
     // This method is public for testability of LatinIME, but also in the future it should
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
+        // Tasta: letters go into the GIF search box while it is being typed in
+        if (helium314.keyboard.latin.tasta.gif.GifSearch.onEvent(event)) {
+            mKeyboardSwitcher.onEvent(event, getCurrentAutoCapsState(), getCurrentRecapitalizeState());
+            return;
+        }
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
             mRichImm.switchToShortcutIme(this);
         }
@@ -1254,6 +1263,7 @@ public class LatinIME extends InputMethodService implements
 
     public void onTextInput(@Nullable String rawText) {
         if (rawText == null) return;
+        if (helium314.keyboard.latin.tasta.gif.GifSearch.onText(rawText)) return;
         // TODO: have the keyboard pass the correct key code when we need it.
         Event event = Event.createSoftwareTextEvent(rawText, KeyCode.MULTIPLE_CODE_POINTS, null);
         InputTransaction completeInputTransaction = mInputLogic.onTextInput(mSettings.getCurrent(),

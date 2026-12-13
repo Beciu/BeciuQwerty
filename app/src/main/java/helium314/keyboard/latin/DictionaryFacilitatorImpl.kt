@@ -33,6 +33,7 @@ import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo
 import helium314.keyboard.latin.suggestions.SuggestionResults
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.tasta.ExcludedWords
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getSecondaryLocales
 import helium314.keyboard.latin.utils.locale
@@ -556,6 +557,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 val word = info.word
                 if (isBlacklisted(word) || SupportedEmojis.isUnsupported(word)) // don't add blacklisted words and unsupported emojis
                     continue
+                // Tasta: words the user excluded are never offered, but the typed word itself stays valid
+                if (ExcludedWords.isExcluded(word, composedData.mTypedWord))
+                    continue
                 if (checkForGarbage
                     // consider the user might use custom main dictionary containing shortcuts
                     //  assume this is unlikely to happen, and take care about common shortcuts that are not actual words (emoji, symbols)
@@ -585,6 +589,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     override fun isValidSuggestionWord(word: String): Boolean {
         return isValidWord(word, DictionaryFacilitator.ALL_DICTIONARY_TYPES, dictionaryGroups[0])
     }
+
+    override fun getMainDictFrequency(word: String): Int =
+        dictionaryGroups[0].getDict(Dictionary.TYPE_MAIN)?.getFrequency(word) ?: -1
 
     // todo: move into dictionaryGroup?
     private fun isValidWord(word: String, dictionariesToCheck: Array<String>, dictionaryGroup: DictionaryGroup): Boolean {
@@ -732,14 +739,16 @@ private class DictionaryGroup(
         }
 
         val mainDict = mainDict ?: return
+        // Tasta: main dictionary words go to the excluded words list (manageable in settings)
+        // instead of the blacklist, so they stay valid when typed by hand
         if (mainDict.isValidWord(word)) {
-            addToBlacklist(word)
+            ExcludedWords.addRemoved(word)
             return
         }
 
         val lowercase = word.lowercase(locale)
         if (getDict(Dictionary.TYPE_MAIN)!!.isValidWord(lowercase)) {
-            addToBlacklist(lowercase)
+            ExcludedWords.addRemoved(lowercase)
         }
     }
 

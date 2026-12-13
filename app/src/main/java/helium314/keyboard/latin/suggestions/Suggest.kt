@@ -25,6 +25,9 @@ import helium314.keyboard.latin.define.DecoderSpecificConstants.SHOULD_REMOVE_PR
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
+import helium314.keyboard.latin.tasta.ExcludedWords
+import helium314.keyboard.latin.utils.JniUtils
+import helium314.keyboard.latin.tasta.TastaText
 import helium314.keyboard.latin.utils.AutoCorrectionUtils
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.BackgroundGatheringCache
@@ -222,6 +225,26 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         } else {
             allowsToBeAutoCorrected = false
         }
+        // Tasta: the user undid an autocorrection of this word often enough: leave it alone
+        if (consideredWord.isNotEmpty() && ExcludedWords.isKeptAsTyped(consideredWord)) return false to false
+        // Tasta: keep what the user typed when it is a real word (or a single letter, like Romanian "e" = "este").
+        // Only adding diacritics is still allowed (sa -> să), and only if the checks below agree.
+        if (Settings.getValues().mKeepValidWords && firstSuggestionInContainer != null && consideredWord.isNotEmpty()) {
+            val typedIsValid = typedWordInfo != null && typedWordInfo.sourceDict.mDictType != Dictionary.TYPE_USER_TYPED
+            val singleLetter = consideredWord.codePointCount(0, consideredWord.length) == 1
+            if ((typedIsValid || singleLetter) && !TastaText.isDiacriticVariant(consideredWord, firstSuggestionInContainer.word))
+                return false to false
+            // Tasta: typed without diacritics and the version with diacritics is clearly more common
+            // (sa -> să, si -> și, in -> în), but not when both are common (ca / că)
+            if (isCorrectionEnabled && typedIsValid && wordComposer.isComposingWord && !wordComposer.isResumed
+                    && !wordComposer.hasDigits() && TastaText.strip(consideredWord) == consideredWord.lowercase()
+                    && TastaText.isDiacriticVariant(consideredWord, firstSuggestionInContainer.word)) {
+                val typedFreq = mDictionaryFacilitator.getMainDictFrequency(consideredWord.lowercase())
+                val variantFreq = mDictionaryFacilitator.getMainDictFrequency(firstSuggestionInContainer.word.lowercase())
+                if (variantFreq >= 0 && variantFreq - typedFreq.coerceAtLeast(0) >= DIACRITIC_FREQUENCY_MARGIN)
+                    return true to true
+            }
+        }
         // If correction is not enabled, we never auto-correct. This is for example for when
         // the setting "Auto-correction" is "off": we still suggest, but we don't auto-correct.
         val hasAutoCorrection: Boolean
@@ -296,7 +319,13 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         settingsValuesForSuggestion: SettingsValuesForSuggestion,
         inputStyle: InputStyle, isCorrectionEnabled: Boolean, sequenceNumber: Int
     ): SuggestedWords {
-        val suggestionResults = mDictionaryFacilitator.getSuggestionResults(
+        val suggestionResults = if (!JniUtils.sHaveGestureLib) {
+            // Tasta: open glide decoder; the built-in native library can't decode gestures
+            helium314.keyboard.latin.tasta.glide.TastaGlide.suggest(
+                wordComposer.composedDataSnapshot.mInputPointers, ngramContext, keyboard, mDictionaryFacilitator.mainLocale,
+                getNextWordSuggestions(ngramContext, keyboard, inputStyle, settingsValuesForSuggestion)
+            )
+        } else mDictionaryFacilitator.getSuggestionResults(
             wordComposer.composedDataSnapshot, ngramContext, keyboard,
             settingsValuesForSuggestion, SESSION_ID_GESTURE, inputStyle
         )
@@ -392,6 +421,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
 
     companion object {
         private val TAG: String = Suggest::class.java.simpleName
+        /** Tasta: how much more frequent (0-255 scale) a diacritic spelling must be to replace the typed one */
+        private const val DIACRITIC_FREQUENCY_MARGIN = 15
 
         // Session id for {@link #getSuggestedWords(WordComposer,String,ProximityInfo,boolean,int)}.
         // We are sharing the same ID between typing and gesture to save RAM footprint.

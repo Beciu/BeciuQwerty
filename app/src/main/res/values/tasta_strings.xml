@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Keep valid words -->
+    <string name="tasta_keep_valid_words">Keep real words as typed</string>
+    <string name="tasta_keep_valid_words_summary">Don\'t replace a word that is in the dictionary or a single letter (like \"e\") with a different word. Adding diacritics (sa → să) is still allowed when the sentence asks for it.</string>
+
+    <!-- Excluded words -->
+    <string name="tasta_excluded_words">Excluded words</string>
+    <string name="tasta_excluded_words_summary">Words that are never suggested or used by autocorrect</string>
+    <string name="tasta_excluded_words_explanation">An excluded word is never suggested, predicted or used to correct you. You can still type it yourself. A word is excluded when you undo its autocorrection (backspace right after it) several times, when you remove it from the suggestion bar (touch and hold, then the bin), or when you add it here.</string>
+    <string name="tasta_excluded_words_list">Excluded</string>
+    <string name="tasta_excluded_words_pending">Undone, not excluded yet</string>
+    <string name="tasta_excluded_words_none">No excluded words yet.</string>
+    <string name="tasta_learn_from_undo">Exclude words you keep undoing</string>
+    <string name="tasta_learn_from_undo_summary">Count each autocorrection you undo with backspace</string>
+    <string name="tasta_undo_threshold">Exclude after</string>
+    <plurals name="tasta_undo_times">
+        <item quantity="one">%d undo</item>
+        <item quantity="other">%d undos</item>
+    </plurals>
+    <plurals name="tasta_reason_undone">
+        <item quantity="one">Undone %d time</item>
+        <item quantity="other">Undone %d times</item>
+    </plurals>
+    <plurals name="tasta_pending_undone">
+        <item quantity="one">Undone %1$d of %2$d times</item>
+        <item quantity="other">Undone %1$d of %2$d times</item>
+    </plurals>
+    <string name="tasta_reason_removed">Removed from the suggestion bar</string>
+    <string name="tasta_reason_manual">Added by you</string>
+    <string name="tasta_exclude_word">Exclude a word</string>
+    <string name="tasta_exclude_now">Exclude now</string>
+    <string name="tasta_reset_count">Reset count</string>
+    <string name="tasta_allow_again">Allow again</string>
+    <string name="tasta_allow_again_question">Allow \"%s\" in suggestions and autocorrect again?</string>
+    <string name="tasta_word_excluded_toast">\"%s\" won\'t be suggested any more. Change this in Settings → Text correction → Excluded words.</string>
+    <string name="gif" tools:keep="@string/gif">GIFs and stickers</string>
+    <!-- GIFs -->
+    <string name="tasta_gif_tab_gifs">GIFs</string>
+    <string name="tasta_gif_tab_stickers">Stickers</string>
+    <string name="tasta_gif_search_klipy">Search KLIPY</string>
+    <string name="tasta_gif_search_giphy">Search GIPHY</string>
+    <string name="tasta_gif_search">Search</string>
+    <string name="tasta_gif_trending">Trending</string>
+    <string name="tasta_gif_no_recent">GIFs you send show up here.</string>
+    <string name="tasta_gif_no_favourites">Touch and hold a GIF to add it to your favourites.</string>
+    <string name="tasta_gif_no_key">To search GIFs, add a free KLIPY API key. Tap here to open Settings → GIFs and stickers.</string>
+    <string name="tasta_gif_nothing_found">Nothing found.</string>
+    <string name="tasta_gif_load_failed">Couldn\'t load GIFs. Check your internet connection, then tap here to try again.</string>
+    <string name="tasta_gif_sent_link">This app doesn\'t take GIFs from keyboards, so the link was sent.</string>
+    <string name="tasta_gif_copied">GIF copied. Touch and hold the text box, then tap Paste.</string>
+    <string name="tasta_gif_send_failed">Couldn\'t send the GIF.</string>
+    <string name="tasta_gif_favourite">Add to favourites</string>
+    <string name="tasta_gif_unfavourite">Remove from favourites</string>
+    <string name="tasta_gif_favourite_added">Added to favourites</string>
+    <string name="tasta_gif_favourite_removed">Removed from favourites</string>
+    <string name="tasta_gif_send_link">Send the link instead</string>
+    <string name="tasta_gif_remove_recent">Remove from recent</string>
+    <string name="tasta_gif_settings_about">GIF source</string>
+    <string name="tasta_gif_provider">Provider</string>
+    <string name="tasta_gif_klipy_key">KLIPY API key</string>
+    <string name="tasta_gif_giphy_key">GIPHY API key</string>
+    <string name="tasta_gif_key_missing">Not set: the GIF panel can only show recent and favourite GIFs</string>
+    <string name="tasta_gif_get_key">Get a free API key</string>
+    <string name="tasta_gif_get_key_summary">Tenor closed its public API on 30 June 2026. KLIPY took its place and gives free keys. Sign in, add a platform, copy the key here.</string>
+    <string name="tasta_gif_content_filter">Content filter</string>
+    <string name="tasta_gif_filter_high">Strict</string>
+    <string name="tasta_gif_filter_medium">Moderate</string>
+    <string name="tasta_gif_filter_low">Relaxed</string>
+    <string name="tasta_gif_filter_off">Off</string>
+    <string name="tasta_gif_fallback">When an app doesn\'t take GIFs</string>
+    <string name="tasta_gif_fallback_summary">Discord, Element and TeamSpeak always get the link</string>
+    <string name="tasta_gif_fallback_link">Send the GIF\'s link</string>
+    <string name="tasta_gif_fallback_clipboard">Copy the GIF, so you can paste it</string>
+</resources>

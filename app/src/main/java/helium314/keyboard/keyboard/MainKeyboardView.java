@@ -308,6 +308,8 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         super.setKeyboard(keyboard);
         mKeyDetector.setKeyboard(
                 keyboard, -getPaddingLeft(), -getPaddingTop() + getVerticalCorrection());
+        helium314.keyboard.latin.tasta.glide.TastaGlide.correctionX = -getPaddingLeft();
+        helium314.keyboard.latin.tasta.glide.TastaGlide.correctionY = (int) (-getPaddingTop() + getVerticalCorrection());
         PointerTracker.setKeyDetector(mKeyDetector);
         mPopupKeysKeyboardCache.clear();
 

@@ -71,6 +71,7 @@ fun SettingsNavHost(
                 onClickTextCorrection = { navController.navigate(SettingsDestination.TextCorrection) },
                 onClickPreferences = { navController.navigate(SettingsDestination.Preferences) },
                 onClickToolbar = { navController.navigate(SettingsDestination.Toolbar) },
+                onClickGifs = { navController.navigate(SettingsDestination.Gifs) },
                 onClickGestureTyping = { navController.navigate(SettingsDestination.GestureTyping) },
                 onClickDataGathering = { navController.navigate(SettingsDestination.DataGathering) },
                 onClickAdvanced = { navController.navigate(SettingsDestination.Advanced) },
@@ -118,6 +119,12 @@ fun SettingsNavHost(
                 locale = locale
             )
         }
+        composable(SettingsDestination.Gifs) {
+            helium314.keyboard.settings.screens.GifSettingsScreen(onClickBack = ::goBack)
+        }
+        composable(SettingsDestination.ExcludedWords) {
+            helium314.keyboard.settings.screens.ExcludedWordsScreen(onClickBack = ::goBack)
+        }
         composable(SettingsDestination.PersonalDictionaries) {
             PersonalDictionariesScreen(onClickBack = ::goBack)
         }
@@ -159,6 +166,8 @@ object SettingsDestination {
     const val Colors = "colors/"
     const val ColorsNight = "colors_night/"
     const val PersonalDictionaries = "personal_dictionaries"
+    const val ExcludedWords = "excluded_words"
+    const val Gifs = "gifs"
     const val PersonalDictionary = "personal_dictionary/"
     const val Languages = "languages"
     const val Subtype = "subtype/"

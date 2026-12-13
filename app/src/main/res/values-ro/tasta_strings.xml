@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="tasta_keep_valid_words">Păstrează cuvintele corecte</string>
+    <string name="tasta_keep_valid_words_summary">Nu înlocui cu alt cuvânt un cuvânt care e în dicționar sau o singură literă (de exemplu „e”). Diacriticele (sa → să) se pot adăuga în continuare, dacă propoziția le cere.</string>
+
+    <string name="tasta_excluded_words">Cuvinte excluse</string>
+    <string name="tasta_excluded_words_summary">Cuvinte pe care tastatura nu le propune și nu le folosește la corectare</string>
+    <string name="tasta_excluded_words_explanation">Un cuvânt exclus nu mai apare în sugestii, în predicții sau la corectarea automată. Îl poți scrie în continuare singur. Un cuvânt ajunge aici când îi anulezi corectarea de mai multe ori (apeși ștergere imediat după ea), când îl elimini din bara de sugestii (îl ții apăsat, apoi atingi coșul) sau când îl adaugi tu aici.</string>
+    <string name="tasta_excluded_words_list">Excluse</string>
+    <string name="tasta_excluded_words_pending">Anulate, dar încă neexcluse</string>
+    <string name="tasta_excluded_words_none">Nu ai încă niciun cuvânt exclus.</string>
+    <string name="tasta_learn_from_undo">Exclude cuvintele pe care le tot anulezi</string>
+    <string name="tasta_learn_from_undo_summary">Numără fiecare corectare anulată cu tasta de ștergere</string>
+    <string name="tasta_undo_threshold">Exclude după</string>
+    <plurals name="tasta_undo_times">
+        <item quantity="one">%d anulare</item>
+        <item quantity="few">%d anulări</item>
+        <item quantity="other">%d de anulări</item>
+    </plurals>
+    <plurals name="tasta_reason_undone">
+        <item quantity="one">Anulat o dată</item>
+        <item quantity="few">Anulat de %d ori</item>
+        <item quantity="other">Anulat de %d de ori</item>
+    </plurals>
+    <plurals name="tasta_pending_undone">
+        <item quantity="one">Anulat de %1$d ori din %2$d</item>
+        <item quantity="few">Anulat de %1$d ori din %2$d</item>
+        <item quantity="other">Anulat de %1$d ori din %2$d</item>
+    </plurals>
+    <string name="tasta_reason_removed">Eliminat din bara de sugestii</string>
+    <string name="tasta_reason_manual">Adăugat de tine</string>
+    <string name="tasta_exclude_word">Exclude un cuvânt</string>
+    <string name="tasta_exclude_now">Exclude acum</string>
+    <string name="tasta_reset_count">Pornește de la zero</string>
+    <string name="tasta_allow_again">Permite din nou</string>
+    <string name="tasta_allow_again_question">Vrei ca „%s” să apară din nou în sugestii și la corectare?</string>
+    <string name="tasta_word_excluded_toast">„%s” nu mai apare în sugestii. Poți schimba asta în Setări → Corectarea textului → Cuvinte excluse.</string>
+    <string name="gif" tools:keep="@string/gif">GIF-uri și stickere</string>
+    <!-- GIFs -->
+    <string name="tasta_gif_tab_gifs">GIF-uri</string>
+    <string name="tasta_gif_tab_stickers">Stickere</string>
+    <string name="tasta_gif_search_klipy">Search KLIPY</string>
+    <string name="tasta_gif_search_giphy">Search GIPHY</string>
+    <string name="tasta_gif_search">Caută</string>
+    <string name="tasta_gif_trending">Populare</string>
+    <string name="tasta_gif_no_recent">GIF-urile pe care le trimiți apar aici.</string>
+    <string name="tasta_gif_no_favourites">Ține apăsat pe un GIF ca să-l adaugi la preferate.</string>
+    <string name="tasta_gif_no_key">Ca să cauți GIF-uri, adaugă o cheie API KLIPY gratuită. Atinge aici ca să deschizi Setări → GIF-uri și stickere.</string>
+    <string name="tasta_gif_nothing_found">Nu am găsit nimic.</string>
+    <string name="tasta_gif_load_failed">Nu am putut încărca GIF-urile. Verifică conexiunea la internet, apoi atinge aici ca să încerci din nou.</string>
+    <string name="tasta_gif_sent_link">Aplicația nu primește GIF-uri de la tastatură, așa că am trimis linkul.</string>
+    <string name="tasta_gif_copied">Am copiat GIF-ul. Ține apăsat în caseta de text, apoi atinge Lipește.</string>
+    <string name="tasta_gif_send_failed">Nu am putut trimite GIF-ul.</string>
+    <string name="tasta_gif_favourite">Adaugă la preferate</string>
+    <string name="tasta_gif_unfavourite">Scoate din preferate</string>
+    <string name="tasta_gif_favourite_added">Adăugat la preferate</string>
+    <string name="tasta_gif_favourite_removed">Scos din preferate</string>
+    <string name="tasta_gif_send_link">Trimite linkul</string>
+    <string name="tasta_gif_remove_recent">Scoate din recente</string>
+    <string name="tasta_gif_settings_about">Sursa GIF-urilor</string>
+    <string name="tasta_gif_provider">Furnizor</string>
+    <string name="tasta_gif_klipy_key">Cheie API KLIPY</string>
+    <string name="tasta_gif_giphy_key">Cheie API GIPHY</string>
+    <string name="tasta_gif_key_missing">Lipsește: panoul arată doar GIF-urile recente și preferate</string>
+    <string name="tasta_gif_get_key">Obține o cheie API gratuită</string>
+    <string name="tasta_gif_get_key_summary">Tenor și-a închis API-ul public pe 30 iunie 2026. KLIPY l-a înlocuit și dă chei gratuite. Intră în cont, adaugă o platformă și copiază cheia aici.</string>
+    <string name="tasta_gif_content_filter">Filtru de conținut</string>
+    <string name="tasta_gif_filter_high">Strict</string>
+    <string name="tasta_gif_filter_medium">Moderat</string>
+    <string name="tasta_gif_filter_low">Relaxat</string>
+    <string name="tasta_gif_filter_off">Oprit</string>
+    <string name="tasta_gif_fallback">Când o aplicație nu primește GIF-uri</string>
+    <string name="tasta_gif_fallback_summary">Discord, Element și TeamSpeak primesc mereu linkul</string>
+    <string name="tasta_gif_fallback_link">Trimite linkul GIF-ului</string>
+    <string name="tasta_gif_fallback_clipboard">Copiază GIF-ul, ca să-l poți lipi</string>
+</resources>

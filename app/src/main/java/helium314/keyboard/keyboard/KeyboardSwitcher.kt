@@ -84,6 +84,54 @@ class KeyboardSwitcher private constructor() {
     }
     private var emojiPalettes: EmojiPalettesView? = null
 
+    // Tasta: GIF and sticker panel, created when first shown
+    private var gifPanel: helium314.keyboard.latin.tasta.gif.GifPanelView? = null
+    private val InputViewBinding.gifPanelView: helium314.keyboard.latin.tasta.gif.GifPanelView get() {
+        gifPanel?.let { return it }
+        val view = helium314.keyboard.latin.tasta.gif.GifPanelView(themeContext, latinIME)
+        view.visibility = View.GONE
+        wrapperView.addView(view, 1, android.widget.FrameLayout.LayoutParams(
+            android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT))
+        gifPanel = view
+        return view
+    }
+    val isShowingGifPanel get() = gifPanel?.isShown == true
+
+    /** Tasta: show the GIF search box in place of the suggestion strip while typing a GIF search */
+    fun updateGifSearchStrip() {
+        val inputView = inputView ?: return
+        val typing = helium314.keyboard.latin.tasta.gif.GifSearch.typing
+        val container = inputView.mainKeyboardFrame.stripContainer.root
+        val strip = helium314.keyboard.latin.tasta.gif.GifSearch.getStrip(themeContext)
+        if (typing) {
+            if (strip.parent !== container) {
+                (strip.parent as? android.view.ViewGroup)?.removeView(strip)
+                container.addView(strip, android.widget.FrameLayout.LayoutParams(
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT))
+            }
+            strip.isVisible = true
+            container.isVisible = true
+            inputView.suggestionStripView.isGone = true
+        } else if (strip.parent === container && strip.isVisible) {
+            strip.isGone = true
+            if (!isShowingGifPanel && !isShowingEmojiPalettes && !isShowingClipboardHistory) {
+                container.isVisible = latinIME.hasSuggestionStripView()
+                inputView.suggestionStripView.isVisible = latinIME.hasSuggestionStripView()
+            }
+        }
+    }
+
+    fun setGifKeyboard() = state.setLayout(LayoutDirective.Utility.GIF)
+
+    /** Tasta: height of the navigation bar drawn over the keyboard window (gesture navigation, Android 15+) */
+    private fun imeNavBarInset(view: View): Int {
+        if (android.os.Build.VERSION.SDK_INT < 30) return 0
+        val insets = view.rootWindowInsets ?: return 0
+        // the IME's own back / switcher buttons are a tappable element; the nav inset alone is only half of it
+        return maxOf(insets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom,
+            insets.getInsets(android.view.WindowInsets.Type.tappableElement()).bottom)
+    }
+
     // created on init, i.e. only available when set as active input method
     private lateinit var latinIME: LatinIME
     private lateinit var richImm: RichInputMethodManager
@@ -114,6 +162,7 @@ class KeyboardSwitcher private constructor() {
     val keyboardSwitchState: KeyboardSwitchState get() = when {
         isShowingEmojiPalettes -> KeyboardSwitchState.EMOJI
         isShowingClipboardHistory -> KeyboardSwitchState.CLIPBOARD
+        isShowingGifPanel -> KeyboardSwitchState.GIF
         (keyboardLayoutSet == null || inputView?.keyboardView?.isShown != true) && stripContainer?.isShown != true -> KeyboardSwitchState.HIDDEN
         isShowingKeyboardId(KeyboardElement.SYMBOLS_SHIFTED) -> KeyboardSwitchState.SYMBOLS_SHIFTED
         else -> KeyboardSwitchState.OTHER
@@ -141,6 +190,8 @@ class KeyboardSwitcher private constructor() {
         this.inputView = inputView
         emojiPalettes = null
         clipboardHistory = null
+        gifPanel?.stop()
+        gifPanel = null
         inputView.wrapperView.keyboardActionListener = latinIME.mKeyboardActionListener
         inputView.keyboardView.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled)
         inputView.keyboardView.setKeyboardActionListener(latinIME.mKeyboardActionListener)
@@ -316,6 +367,9 @@ class KeyboardSwitcher private constructor() {
         inputView.suggestionStripView.isVisible = latinIME.hasSuggestionStripView()
         clipboardHistory?.isGone = true
         clipboardHistory?.stopClipboardHistory()
+        gifPanel?.stop()
+        gifPanel?.isGone = true
+        updateGifSearchStrip()
     }
 
     fun onToggleKeyboard(toggleState: KeyboardSwitchState) {
@@ -333,7 +387,12 @@ class KeyboardSwitcher private constructor() {
                 setEmojiKeyboard()
             } else if (toggleState == KeyboardSwitchState.CLIPBOARD) {
                 setClipboardKeyboard()
+            } else if (toggleState == KeyboardSwitchState.GIF) {
+                setGifKeyboard()
             } else {
+                gifPanel?.stop()
+                gifPanel?.isGone = true
+
                 emojiPalettes?.stopEmojiPalettes()
                 emojiPalettes?.isGone = true
 
@@ -568,10 +627,14 @@ class KeyboardSwitcher private constructor() {
             inputView.clipboardStripScrollView.isGone = true
             inputView.emojiTabStrip.isGone = false
             clipboardHistory?.isGone = true
+            gifPanel?.stop()
+            gifPanel?.isGone = true
             inputView.emojiPalettesView.startEmojiPalettes(
                 inputView.keyboardView.keyVisualAttribute,
                 latinIME.currentInputEditorInfo, latinIME.mKeyboardActionListener
             )
+            // Tasta: keep the bottom row clear of the IME's own back / switcher buttons
+            inputView.emojiPalettesView.setPadding(0, 0, 0, imeNavBarInset(inputView.wrapperView))
             inputView.emojiPalettesView.isGone = false
         }
 
@@ -589,11 +652,36 @@ class KeyboardSwitcher private constructor() {
             inputView.clipboardStripScrollView.post { inputView.clipboardStripScrollView.fullScroll(HorizontalScrollView.FOCUS_RIGHT) }
             inputView.clipboardStripScrollView.isGone = false
             emojiPalettes?.isGone = true
+            gifPanel?.stop()
+            gifPanel?.isGone = true
             inputView.clipboardHistoryView.startClipboardHistory(
                 latinIME.clipboardHistoryManager, inputView.keyboardView.keyVisualAttribute,
                 latinIME.currentInputEditorInfo, latinIME.mKeyboardActionListener
             )
+            inputView.clipboardHistoryView.setPadding(0, 0, 0, imeNavBarInset(inputView.wrapperView))
             inputView.clipboardHistoryView.isGone = false
+        }
+
+        override fun setGifKeyboard() {
+            val inputView = inputView ?: return
+            // same size as the letters keyboard, measured before it is hidden
+            val referenceHeight = (if (inputView.keyboardView.isShown) inputView.keyboardView.height else 0) +
+                    (if (inputView.stripContainer.isShown) inputView.stripContainer.height else 0)
+            helium314.keyboard.latin.tasta.gif.GifSearch.reset()
+            inputView.wrapperView.isGone = false
+            inputView.keyboardFrame.isGone = false
+            inputView.keyboardView.isGone = true
+            inputView.stripContainer.isGone = true
+            emojiPalettes?.stopEmojiPalettes()
+            emojiPalettes?.isGone = true
+            clipboardHistory?.stopClipboardHistory()
+            clipboardHistory?.isGone = true
+            updateGifSearchStrip()
+            val panel = inputView.gifPanelView
+            if (referenceHeight > 0) panel.referenceHeight = referenceHeight
+            panel.setPadding(0, 0, 0, imeNavBarInset(inputView.wrapperView))
+            panel.isGone = false
+            panel.start()
         }
 
         override fun setNumpadKeyboard() {
@@ -684,6 +772,7 @@ class KeyboardSwitcher private constructor() {
         SYMBOLS_SHIFTED(KeyboardElement.SYMBOLS_SHIFTED),
         EMOJI(KeyboardElement.EMOJI_RECENTS),
         CLIPBOARD(KeyboardElement.CLIPBOARD),
+        GIF(null),
         OTHER(null)
     }
 
