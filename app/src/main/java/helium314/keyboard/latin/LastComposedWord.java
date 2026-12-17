@@ -46,6 +46,8 @@ public final class LastComposedWord {
             new InputPointers(DecoderSpecificConstants.DICTIONARY_MAX_WORD_LENGTH);
 
     private boolean mActive;
+    // Tasta: how the word was committed (COMMIT_TYPE_*), for the undo chip after autocorrections
+    public int mCommitType = COMMIT_TYPE_USER_TYPED_WORD;
 
     public static final LastComposedWord NOT_A_COMPOSED_WORD =
             new LastComposedWord(new ArrayList<Event>(), null, "", "",
@@ -73,6 +75,12 @@ public final class LastComposedWord {
 
     public boolean canRevertCommit() {
         return mActive && !TextUtils.isEmpty(mCommittedWord) && !didCommitTypedWord();
+    }
+
+    /** Tasta: the keyboard replaced what was typed with a different word (not only a case change) */
+    public boolean isRevertableAutoCorrection() {
+        return mCommitType == COMMIT_TYPE_DECIDED_WORD && canRevertCommit()
+                && !mTypedWord.equalsIgnoreCase(mCommittedWord.toString());
     }
 
     private boolean didCommitTypedWord() {

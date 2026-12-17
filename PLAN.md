@@ -37,15 +37,18 @@ open engine Gboard grew out of). Everything here stays GPL-3.0, credits kept.
   subtitle lines (only sources written with diacritics), cedilla ş/ţ → comma ș/ț,
   common hyphen forms (`într-o`, `s-a`, `n-am`, `dă-mi`) added.
 
-### 2. Words you keep undoing get excluded (P0)
-- Every time an autocorrection or a picked suggestion is undone (backspace right after
-  it), Tasta counts it for that word. After **N undos (default 3)** the word goes to
-  **Excluded words**: it is never suggested or auto-corrected to again, but it is
-  still accepted when you type it yourself.
-- Settings → Text correction → **Excluded words**: list with the reason ("undone 3×",
-  "added by you", "removed from the suggestion bar"), remove/restore, add by hand,
-  threshold slider (2–10), on/off switch, and the words that are close to the threshold.
-- Long-press → bin on a suggestion (existing HeliBoard feature) shows in the same list.
+### 2. Words you keep undoing stop being corrected (P0)
+- Every time an autocorrection is undone (backspace right after it, or the ↶ chip in the
+  suggestion bar), Tasta counts it for the **typed** word. One undo keeps the typed word
+  for the session; after **N undos (default 3)** it is kept for good: never autocorrected.
+  The word it was corrected to stays available ("tik" stays, "țin" is still suggested).
+  Until 1.0.2 the corrected word was excluded instead; those entries are moved to the
+  kept list on update.
+- Settings → Text correction → **Kept and excluded words**: kept words (with what they
+  were corrected to, "correct again"), words close to the threshold, excluded words
+  ("added by you", "removed from the suggestion bar", allow again, add by hand),
+  threshold slider, on/off switch.
+- Long-press → bin on a suggestion (existing HeliBoard feature) excludes the word.
 
 ### 3. GIFs and stickers that paste into apps (P0)
 - Toolbar key **GIF** (default in the toolbar) opens a GIF panel in place of the keys:

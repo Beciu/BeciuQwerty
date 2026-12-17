@@ -12,17 +12,21 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Words the user does not want offered: they are never suggested, never used as an
- * autocorrection and never predicted. They are still accepted when typed by hand.
- *
- * Words get here three ways: an autocorrection to the word was undone (backspace right after it)
- * [threshold] times, the user removed it from the suggestion bar (long-press -> bin),
- * or the user added it in Settings.
+ * Two lists the user controls:
+ * - excluded words are never suggested, never used as an autocorrection and never predicted
+ *   (removed from the suggestion bar with long-press -> bin, or added in Settings);
+ * - kept words are typed words that are never autocorrected: the user undid their autocorrection
+ *   (backspace right after it, or the undo chip) [threshold] times. "tik" stays "tik", while the word
+ *   it was corrected to ("țin") is still offered for everything else.
+ * One undo already keeps the typed word for the rest of the session.
  */
 object ExcludedWords {
     private const val TAG = "ExcludedWords"
     const val PREF_EXCLUDED = "tasta_excluded_words"
-    const val PREF_UNDO_COUNTS = "tasta_undo_counts"
+    /** until 1.0.2 undos were counted per corrected word, and enough of them excluded it */
+    private const val PREF_UNDO_COUNTS_OLD = "tasta_undo_counts"
+    const val PREF_UNDO_COUNTS = "tasta_typed_undo_counts"
+    const val PREF_KEPT = "tasta_kept_words"
     const val PREF_LEARN_FROM_UNDO = "tasta_learn_from_undo"
     const val PREF_UNDO_THRESHOLD = "tasta_undo_threshold"
     const val DEFAULT_LEARN_FROM_UNDO = true
@@ -37,9 +41,17 @@ object ExcludedWords {
                      /** what the user typed and kept when undoing (e.g. "maine" for "mâine") */
                      val typed: String? = null)
 
+    @Serializable
+    data class Kept(val count: Int, /** the word autocorrect changed it to */ val correctedTo: String? = null,
+                    val time: Long = System.currentTimeMillis())
+
     private val json = Json { ignoreUnknownKeys = true }
     private val excluded = ConcurrentHashMap<String, Entry>()
+    private val kept = ConcurrentHashMap<String, Kept>()
+    /** undone autocorrections per typed word */
     private val undoCounts = ConcurrentHashMap<String, Int>()
+    /** typed words whose autocorrection was undone since the keyboard started: one undo is enough for now */
+    private val keptThisSession = java.util.Collections.synchronizedSet(HashSet<String>())
     @Volatile private var loaded = false
     @Volatile private var prefs: SharedPreferences? = null
     private val listeners = mutableListOf<() -> Unit>()
@@ -53,9 +65,24 @@ object ExcludedWords {
         prefs = p
         runCatching {
             p.getString(PREF_EXCLUDED, null)?.let { excluded.putAll(json.decodeFromString<Map<String, Entry>>(it)) }
+            p.getString(PREF_KEPT, null)?.let { kept.putAll(json.decodeFromString<Map<String, Kept>>(it)) }
             p.getString(PREF_UNDO_COUNTS, null)?.let { undoCounts.putAll(json.decodeFromString<Map<String, Int>>(it)) }
         }.onFailure { Log.e(TAG, "could not read excluded words", it) }
         loaded = true
+        migrate(p)
+    }
+
+    /** 1.0.2 excluded the corrected word after 3 undos; now the typed word is kept instead */
+    private fun migrate(p: SharedPreferences) {
+        val old = excluded.filterValues { it.reason == REASON_UNDONE }
+        if (old.isEmpty() && !p.contains(PREF_UNDO_COUNTS_OLD)) return
+        old.forEach { (word, entry) ->
+            excluded.remove(word)
+            entry.typed?.takeIf { it.isNotEmpty() }?.let { kept.putIfAbsent(it, Kept(entry.count, word, entry.time)) }
+        }
+        p.edit { remove(PREF_UNDO_COUNTS_OLD) } // counted per corrected word: the typed word is unknown
+        save()
+        Log.i(TAG, "moved ${old.size} undone words to the kept list")
     }
 
     /** fast check used for every suggestion; [typedWord] is never filtered out */
@@ -70,51 +97,73 @@ object ExcludedWords {
     @JvmStatic
     fun isExcluded(word: String): Boolean = excluded.containsKey(key(word))
 
-    /** true if the user kept this typed word by undoing its autocorrection: it is never autocorrected again */
+    /** true if the user undid the autocorrection of this typed word: it is not autocorrected */
     @JvmStatic
     fun isKeptAsTyped(word: String): Boolean {
-        if (excluded.isEmpty()) return false
         val k = key(word)
-        return excluded.values.any { it.typed == k }
+        return keptThisSession.contains(k) || kept.containsKey(k)
     }
 
     fun all(): Map<String, Entry> = excluded.toSortedMap()
 
-    /** words that were undone but did not reach the threshold yet */
-    fun pending(): Map<String, Int> = undoCounts.filterKeys { !excluded.containsKey(it) }.toSortedMap()
+    fun kept(): Map<String, Kept> = kept.toSortedMap()
+
+    /** typed words whose autocorrection was undone, but not often enough to keep them for good */
+    fun pending(): Map<String, Int> = undoCounts.filterKeys { !kept.containsKey(it) }.toSortedMap()
 
     fun threshold(context: Context): Int =
         context.prefs().getInt(PREF_UNDO_THRESHOLD, DEFAULT_UNDO_THRESHOLD).coerceIn(1, 20)
 
     /**
      * An autocorrection from [typedWord] to [committedWord] was undone.
-     * Returns true if this made [committedWord] excluded.
+     * Returns true if this put [typedWord] on the kept list (it is never autocorrected again).
      */
     @JvmStatic
     fun recordUndo(context: Context, committedWord: String, typedWord: CharSequence): Boolean {
         init(context)
         val p = context.prefs()
         if (!p.getBoolean(PREF_LEARN_FROM_UNDO, DEFAULT_LEARN_FROM_UNDO)) return false
-        val k = key(committedWord)
-        // a pure capitalization change is not a rejection of the word
-        if (k.isEmpty() || k == key(typedWord.toString()) || excluded.containsKey(k)) return false
-        val count = (undoCounts[k] ?: 0) + 1
-        undoCounts[k] = count
-        val nowExcluded = count >= threshold(context)
-        if (nowExcluded) {
-            excluded[k] = Entry(REASON_UNDONE, count, typed = key(typedWord.toString()))
-            undoCounts.remove(k)
+        val t = key(typedWord.toString())
+        // a pure capitalization change is not a rejection of the correction
+        if (t.isEmpty() || t == key(committedWord)) return false
+        keptThisSession.add(t)
+        if (kept.containsKey(t)) return false
+        val count = (undoCounts[t] ?: 0) + 1
+        undoCounts[t] = count
+        val nowKept = count >= threshold(context)
+        if (nowKept) {
+            kept[t] = Kept(count, key(committedWord))
+            undoCounts.remove(t)
         }
         save()
-        Log.i(TAG, "undo of '$committedWord' (typed '$typedWord'): $count, excluded: $nowExcluded")
-        return nowExcluded
+        Log.i(TAG, "undo of '$committedWord' (typed '$typedWord'): $count, kept: $nowKept")
+        return nowKept
+    }
+
+    /** never autocorrect the typed [word] (from the pending list in Settings) */
+    fun keep(context: Context, word: String) {
+        init(context)
+        val k = key(word)
+        if (k.isEmpty()) return
+        kept[k] = Kept(undoCounts.remove(k) ?: 0)
+        save()
+    }
+
+    /** autocorrect the typed [word] again */
+    fun unkeep(context: Context, word: String) {
+        init(context)
+        val k = key(word)
+        kept.remove(k)
+        undoCounts.remove(k)
+        keptThisSession.remove(k)
+        save()
     }
 
     fun add(context: Context, word: String, reason: String) {
         init(context)
         val k = key(word)
         if (k.isEmpty()) return
-        excluded[k] = Entry(reason, undoCounts.remove(k) ?: 0)
+        excluded[k] = Entry(reason)
         save()
     }
 
@@ -123,7 +172,7 @@ object ExcludedWords {
     fun addRemoved(word: String) {
         val k = key(word)
         if (k.isEmpty() || prefs == null) return
-        excluded[k] = Entry(REASON_REMOVED, undoCounts.remove(k) ?: 0)
+        excluded[k] = Entry(REASON_REMOVED)
         save()
     }
 
@@ -131,7 +180,6 @@ object ExcludedWords {
         init(context)
         val k = key(word)
         excluded.remove(k)
-        undoCounts.remove(k)
         save()
     }
 
@@ -148,6 +196,7 @@ object ExcludedWords {
         val p = prefs ?: return
         p.edit {
             putString(PREF_EXCLUDED, json.encodeToString(HashMap(excluded)))
+            putString(PREF_KEPT, json.encodeToString(HashMap(kept)))
             putString(PREF_UNDO_COUNTS, json.encodeToString(HashMap(undoCounts)))
         }
         synchronized(listeners) { listeners.toList() }.forEach { runCatching { it() } }
@@ -158,6 +207,7 @@ object ExcludedWords {
     fun reload(context: Context) {
         loaded = false
         excluded.clear()
+        kept.clear()
         undoCounts.clear()
         init(context)
     }

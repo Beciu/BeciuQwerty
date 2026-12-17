@@ -288,6 +288,14 @@ public final class InputLogic {
             deleteTextReplacedByEmoji();
         }
 
+        // Tasta: the undo chip shown after an autocorrection restores the typed word, same as backspace
+        if (suggestionInfo.isKindOf(SuggestedWordInfo.KIND_TASTA_UNDO)) {
+            if (!mLastComposedWord.isRevertableAutoCorrection()) return new InputTransaction(settingsValues,
+                    Event.createSoftwareKeypressEvent(KeyCode.NOT_SPECIFIED, 0, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false),
+                    SystemClock.uptimeMillis(), mSpaceState, getActualCapsMode(settingsValues, keyboardCapsMode));
+            return onCodeInput(settingsValues, Event.createSoftwareKeypressEvent(KeyCode.DELETE, 0,
+                    Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false), keyboardCapsMode, handler);
+        }
         SuggestedWords suggestedWords = mSuggestedWords;
         String suggestion = suggestionInfo.getWord();
         // If this is a punctuation picked from the suggestion strip, pass it to onCodeInput
@@ -1913,10 +1921,10 @@ public final class InputLogic {
         mConnection.deleteTextBeforeCursor(deleteLength);
         if (!TextUtils.isEmpty(committedWord)) {
             unlearnWord(committedWordString, inputTransaction.getSettingsValues(), DictionaryFacilitator.UnlearnEvent.REVERT);
-            // Tasta: count undone autocorrections, exclude the word after too many
+            // Tasta: count undone autocorrections, stop correcting the typed word after too many
             if (helium314.keyboard.latin.tasta.ExcludedWords.recordUndo(mLatinIME, committedWordString, originallyTypedWord)) {
                 KeyboardSwitcher.getInstance().showToast(
-                        mLatinIME.getString(R.string.tasta_word_excluded_toast, committedWordString), false);
+                        mLatinIME.getString(R.string.tasta_word_kept_toast, originallyTypedWord), false);
             }
         }
         final String stringToCommit = originallyTypedWord +
@@ -2525,13 +2533,32 @@ public final class InputLogic {
                     settingsValues.mSettingsValuesForSuggestion,
                     settingsValues.mAutoCorrectEnabled,
                     inputStyle, sequenceNumber);
-            callback.onGetSuggestedWords(suggestedWords);
+            callback.onGetSuggestedWords(withUndoChip(suggestedWords, settingsValues));
         } catch (Exception e) {
             // better go without suggestions than have the keyboard crash
             Log.e(TAG, "Error fetching suggested words, using empty words instead", e);
             callback.onGetSuggestedWords(SuggestedWords.getEmptyInstance());
             KeyboardSwitcher.getInstance().showToast("Error getting suggestions", true);
         }
+    }
+
+    /**
+     * Tasta: right after an autocorrection, show what was typed in the strip (left of the best
+     * prediction), so one tap restores it. Gone as soon as the next letter is typed.
+     */
+    private SuggestedWords withUndoChip(final SuggestedWords suggestedWords, final SettingsValues settingsValues) {
+        if (mWordComposer.isComposingWord() || !settingsValues.mBackspaceRevertsAutocorrect
+                || suggestedWords.getClass() != SuggestedWords.class
+                || !mLastComposedWord.isRevertableAutoCorrection())
+            return suggestedWords;
+        final String typed = mLastComposedWord.mTypedWord;
+        final ArrayList<SuggestedWordInfo> list = new ArrayList<>(suggestedWords.getSuggestedWordInfoList());
+        list.removeIf(info -> typed.equals(info.getWord()));
+        list.add(Math.min(1, list.size()), new SuggestedWordInfo(typed, "", 0, SuggestedWordInfo.KIND_TASTA_UNDO,
+                Dictionary.DICTIONARY_USER_TYPED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE, null));
+        return new SuggestedWords(list, suggestedWords.getRawSuggestions(), suggestedWords.getTypedWordInfo(),
+                suggestedWords.getTypedWordValid(), false, suggestedWords.isObsoleteSuggestions(),
+                suggestedWords.getInputStyle(), suggestedWords.getSequenceNumber());
     }
 
     /**

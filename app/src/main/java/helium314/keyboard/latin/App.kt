@@ -35,6 +35,7 @@ class App : Application() {
                 SubtypeSettings.init(ctx)
                 RichInputMethodManager.init(ctx)
                 checkVersionUpgrade(ctx)
+                runCatching { helium314.keyboard.latin.tasta.TastaDefaults.apply(ctx) }
             },
             scope.launch { FoldableUtils.init(ctx) },
             scope.launch { Settings.init(ctx) },

@@ -4,11 +4,14 @@
     <application android:usesCleartextTraffic="true">
         <activity android:name="ro.tasta.testpad.TestPadActivity"
             android:exported="true"
+            android:process=":pad"
             android:label="Tasta test pad"
             android:windowSoftInputMode="adjustResize|stateVisible">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
             </intent-filter>
         </activity>
+        <!-- typing benchmark, runs in the keyboard process -->
+        <receiver android:name="helium314.keyboard.latin.TastaBench$Receiver" android:exported="true" />
     </application>
 </manifest>

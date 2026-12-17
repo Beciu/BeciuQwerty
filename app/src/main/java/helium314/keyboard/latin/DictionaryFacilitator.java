@@ -123,6 +123,12 @@ public interface DictionaryFacilitator {
     /** a string with all used locales and their current confidences, null if multilingual typing is not used */
     @Nullable String localesAndConfidences();
 
+    /** Tasta: with several languages, the one clearly being typed right now (null if unclear or only one) */
+    @Nullable default java.util.Locale getPreferredLocale() { return null; }
+
+    /** Tasta: frequency in the language being typed right now, or [getMainDictFrequency] if it's not a word there */
+    default int getFrequencyInTypedLanguage(final String word) { return getMainDictFrequency(word); }
+
     /** completely removes the word from user history (currently not if event is a backspace event) */
     void unlearnFromUserHistory(String word, @NonNull NgramContext ngramContext, long timeStampInSeconds, UnlearnEvent event);
 

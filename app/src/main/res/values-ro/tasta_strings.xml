@@ -4,38 +4,42 @@
     <string name="tasta_keep_valid_words">Păstrează cuvintele corecte</string>
     <string name="tasta_keep_valid_words_summary">Nu înlocui cu alt cuvânt un cuvânt care e în dicționar sau o singură literă (de exemplu „e”). Diacriticele (sa → să) se pot adăuga în continuare, dacă propoziția le cere.</string>
 
-    <string name="tasta_excluded_words">Cuvinte excluse</string>
-    <string name="tasta_excluded_words_summary">Cuvinte pe care tastatura nu le propune și nu le folosește la corectare</string>
-    <string name="tasta_excluded_words_explanation">Un cuvânt exclus nu mai apare în sugestii, în predicții sau la corectarea automată. Îl poți scrie în continuare singur. Un cuvânt ajunge aici când îi anulezi corectarea de mai multe ori (apeși ștergere imediat după ea), când îl elimini din bara de sugestii (îl ții apăsat, apoi atingi coșul) sau când îl adaugi tu aici.</string>
+    <string name="tasta_excluded_words">Cuvinte păstrate și excluse</string>
+    <string name="tasta_excluded_words_summary">Cuvinte pe care corectarea nu le schimbă și cuvinte care nu apar în sugestii</string>
+    <string name="tasta_excluded_words_explanation">Un cuvânt păstrat nu mai e corectat automat. Cuvântul scris de tine e păstrat când îi anulezi corectarea de mai multe ori (apeși ștergere imediat după ea sau atingi ↶ în bara de sugestii). O singură anulare îl păstrează până repornește tastatura. Cuvântul în care fusese corectat apare în continuare în sugestii pentru alte cuvinte.\n\nUn cuvânt exclus nu mai apare în sugestii, în predicții sau la corectare. Îl poți scrie în continuare singur. Ca să excluzi un cuvânt, îl elimini din bara de sugestii (îl ții apăsat, apoi atingi coșul) sau îl adaugi aici.</string>
     <string name="tasta_excluded_words_list">Excluse</string>
-    <string name="tasta_excluded_words_pending">Anulate, dar încă neexcluse</string>
+    <string name="tasta_kept_words_list">Nu se corectează</string>
+    <string name="tasta_excluded_words_pending">Anulate, dar încă se corectează</string>
     <string name="tasta_excluded_words_none">Nu ai încă niciun cuvânt exclus.</string>
-    <string name="tasta_learn_from_undo">Exclude cuvintele pe care le tot anulezi</string>
-    <string name="tasta_learn_from_undo_summary">Numără fiecare corectare anulată cu tasta de ștergere</string>
-    <string name="tasta_undo_threshold">Exclude după</string>
+    <string name="tasta_learn_from_undo">Nu mai corecta cuvintele pe care le tot anulezi</string>
+    <string name="tasta_learn_from_undo_summary">Numără fiecare corectare anulată</string>
+    <string name="tasta_undo_threshold">Nu mai corecta după</string>
     <plurals name="tasta_undo_times">
         <item quantity="one">%d anulare</item>
         <item quantity="few">%d anulări</item>
         <item quantity="other">%d de anulări</item>
     </plurals>
-    <plurals name="tasta_reason_undone">
-        <item quantity="one">Anulat o dată</item>
-        <item quantity="few">Anulat de %d ori</item>
-        <item quantity="other">Anulat de %d de ori</item>
+    <plurals name="tasta_kept_reason">
+        <item quantity="one">Corectat în „%2$s”, anulat o dată</item>
+        <item quantity="few">Corectat în „%2$s”, anulat de %1$d ori</item>
+        <item quantity="other">Corectat în „%2$s”, anulat de %1$d de ori</item>
     </plurals>
+    <string name="tasta_kept_manual">Păstrat de tine</string>
     <plurals name="tasta_pending_undone">
-        <item quantity="one">Anulat de %1$d ori din %2$d</item>
+        <item quantity="one">Anulat o dată din %2$d</item>
         <item quantity="few">Anulat de %1$d ori din %2$d</item>
         <item quantity="other">Anulat de %1$d ori din %2$d</item>
     </plurals>
     <string name="tasta_reason_removed">Eliminat din bara de sugestii</string>
     <string name="tasta_reason_manual">Adăugat de tine</string>
     <string name="tasta_exclude_word">Exclude un cuvânt</string>
-    <string name="tasta_exclude_now">Exclude acum</string>
+    <string name="tasta_keep_now">Nu-l mai corecta</string>
+    <string name="tasta_correct_again">Corectează din nou</string>
+    <string name="tasta_correct_again_question">Vrei ca „%s” să fie corectat din nou?</string>
     <string name="tasta_reset_count">Pornește de la zero</string>
     <string name="tasta_allow_again">Permite din nou</string>
     <string name="tasta_allow_again_question">Vrei ca „%s” să apară din nou în sugestii și la corectare?</string>
-    <string name="tasta_word_excluded_toast">„%s” nu mai apare în sugestii. Poți schimba asta în Setări → Corectarea textului → Cuvinte excluse.</string>
+    <string name="tasta_word_kept_toast">„%s” nu mai e corectat automat. Poți schimba asta în Setări → Corectarea textului → Cuvinte păstrate și excluse.</string>
     <string name="gif" tools:keep="@string/gif">GIF-uri și stickere</string>
     <!-- GIFs -->
     <string name="tasta_gif_tab_gifs">GIF-uri</string>

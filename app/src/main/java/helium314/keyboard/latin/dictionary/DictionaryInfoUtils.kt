@@ -9,6 +9,7 @@ import android.content.Context
 import android.text.TextUtils
 import com.android.inputmethod.latin.utils.BinaryDictionaryUtils
 import helium314.keyboard.latin.common.FileUtils
+import helium314.keyboard.latin.common.LocaleUtils
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.common.loopOverCodePoints
 import helium314.keyboard.latin.define.DecoderSpecificConstants
@@ -112,7 +113,15 @@ object DictionaryInfoUtils {
 
     @JvmStatic
     fun getCachedDictForLocaleAndType(locale: Locale, type: String, context: Context): File? =
-        getCachedDictsForLocale(locale, context).firstOrNull { it.name.substringBefore("_") == type }
+        getCachedDictsForLocale(locale, context).firstOrNull { dictTypeOfFile(it.name) == type }
+            // Tasta: emoji dictionaries ship in assets (emoji_ro, emoji_en), extract on first use
+            ?: if (type != Dictionary.TYPE_EMOJI) null
+            else getAssetsDictionaryList(context)?.filter { it.startsWith(type + "_") }
+                ?.let { LocaleUtils.getBestMatch(locale, it) { name -> extractLocaleFromAssetsDictionaryFile(name) } }
+                ?.let { extractAssetsDictionary(it, locale, context) }
+
+    /** type of a cached dictionary file: "main.dict" -> main, "emoji_user.dict" -> emoji */
+    fun dictTypeOfFile(fileName: String) = fileName.substringBefore("_").substringBefore(".")
 
     fun getCachedDictsForLocale(locale: Locale, context: Context) =
         getCacheDirectoryForLocale(locale, context)?.let { File(it).listFiles() }.orEmpty()
@@ -124,6 +133,8 @@ object DictionaryInfoUtils {
             null
         } catch (_: IOException) {
             null
+        } catch (_: UnsatisfiedLinkError) {
+            null // no native library: JVM unit tests (the bundled emoji dictionaries are read at startup)
         }
     }
 

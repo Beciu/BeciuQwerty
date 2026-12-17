@@ -45,7 +45,7 @@ object GifImageLoader {
         try {
             conn.connectTimeout = 8000
             conn.readTimeout = 15000
-            conn.setRequestProperty("User-Agent", "Tasta-Keyboard/1.0 (Android; FOSS)")
+            conn.setRequestProperty("User-Agent", "BeciuQwerty/1.0 (Android; FOSS)")
             if (conn.responseCode != 200) throw IOException("HTTP ${conn.responseCode} for $url")
             conn.inputStream.use { input -> tmp.outputStream().use { input.copyTo(it) } }
         } finally {

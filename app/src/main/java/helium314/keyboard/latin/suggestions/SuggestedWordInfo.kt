@@ -95,6 +95,7 @@ data class SuggestedWordInfo(
         // in java for re-correction)
         const val KIND_RESUMED = 9
         const val KIND_OOV_CORRECTION = 10 // Most probable string correction
+        const val KIND_TASTA_UNDO = 20 // Tasta: the word before an autocorrection, tap to restore it
 
         const val KIND_FLAG_POSSIBLY_OFFENSIVE = -0x80000000
         const val KIND_FLAG_EXACT_MATCH = 0x40000000

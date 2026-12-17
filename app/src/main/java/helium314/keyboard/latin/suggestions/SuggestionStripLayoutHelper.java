@@ -189,6 +189,12 @@ final class SuggestionStripLayoutHelper {
             return null;
         }
         String word = suggestedWords.getLabel(indexInSuggestedWords);
+        if (suggestedWords.getInfo(indexInSuggestedWords).isKindOf(SuggestedWordInfo.KIND_TASTA_UNDO)) {
+            // Tasta: undo chip, the word as it was typed
+            final Spannable undo = new SpannableString("\u21B6 " + word);
+            addStyleSpan(undo, new android.text.style.StyleSpan(android.graphics.Typeface.ITALIC));
+            return undo;
+        }
         // TODO: don't use the index to decide whether this is the auto-correction/typed word, as
         // this is brittle
         boolean isAutoCorrection = suggestedWords.getWillAutoCorrect()

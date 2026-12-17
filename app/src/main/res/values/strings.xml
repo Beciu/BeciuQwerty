@@ -9,11 +9,11 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2"
     tools:ignore="MissingTranslation">
     <!-- Name of Android spell checker service. The app name should not be translated. -->
-    <string name="spell_checker_service_name">Tasta Spell Checker</string>
+    <string name="spell_checker_service_name">BeciuQwerty Spell Checker</string>
     <!-- Title for IME settings screen. The app name should not be translated. -->
-    <string name="ime_settings">Tasta Settings</string>
+    <string name="ime_settings">BeciuQwerty Settings</string>
     <!-- Title for the spell checking service settings screen. The app name should not be translated. -->
-    <string name="android_spell_checker_settings">Tasta Spell Checker Settings</string>
+    <string name="android_spell_checker_settings">BeciuQwerty Spell Checker Settings</string>
     <!-- Option to provide vibrate/haptic feedback on keypress -->
     <string name="vibrate_on_keypress">Vibrate on keypress</string>
     <!-- Option to provide vibrate/haptic feedback on keypress even in do not disturb mode -->
@@ -125,7 +125,7 @@
     <!-- Option to override app flag to not show suggestions -->
     <string name="prefs_always_show_suggestions">Always show suggestions</string>
     <!-- Description for override app flag to not show suggestions -->
-    <string name="prefs_always_show_suggestions_summary">Ignore other apps’ request to disable suggestions (may cause issues)</string>
+    <string name="prefs_always_show_suggestions_summary">Show suggestions even where the app asks for none (never in password fields)</string>
     <!-- Option to not override the above flags for InputType.WEB_EDIT_TEXT -->
     <string name="prefs_always_show_suggestions_except_web_text">Don’t always show suggestions for web edit fields</string>
     <!-- Description for prefs_always_show_suggestions_except_web_text -->
@@ -139,9 +139,9 @@
     <!-- Description for auto correction -->
     <string name="auto_correction_summary">Spacebar and punctuation automatically correct mistyped words</string>
     <!-- Option to enable auto correction for many fields that do not request auto correction -->
-    <string name="more_autocorrect">More auto-correction</string>
+    <string name="more_autocorrect">Autocorrect in every text field</string>
     <!-- Description for more_autocorrect -->
-    <string name="more_autocorrect_summary">Auto-correct even when not explicitly requested by the input field</string>
+    <string name="more_autocorrect_summary">Also where the app does not ask for it, like search boxes and one-line chat fields. Email, web address and password fields are never corrected</string>
     <!-- Option to change the confidence level of the auto correction -->
     <string name="auto_correction_confidence">Auto-correction confidence</string>
     <!-- Option to enable auto correction for shortcuts (will correct shortcut to the actual word) -->

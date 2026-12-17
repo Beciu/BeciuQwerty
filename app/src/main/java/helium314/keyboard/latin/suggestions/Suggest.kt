@@ -28,6 +28,7 @@ import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
 import helium314.keyboard.latin.tasta.ExcludedWords
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.tasta.TastaText
+import helium314.keyboard.latin.tasta.TastaRank
 import helium314.keyboard.latin.utils.AutoCorrectionUtils
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.BackgroundGatheringCache
@@ -81,6 +82,9 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                       settingsValuesForSuggestion: SettingsValuesForSuggestion, inputStyleIfNotPrediction: InputStyle,
                       isCorrectionEnabled: Boolean, sequenceNumber: Int): SuggestedWords {
         val typedWordString = wordComposer.typedWord
+        // Tasta: remember that this person types diacritics (a word they typed, not one the keyboard wrote)
+        if (!wordComposer.isResumed && typedWordString.lowercase() != TastaText.strip(typedWordString))
+            lastTypedDiacriticAt = System.currentTimeMillis()
         val resultsArePredictions = !wordComposer.isComposingWord
         val suggestionResults = if (typedWordString.isEmpty())
                 getNextWordSuggestions(ngramContext, keyboard, inputStyleIfNotPrediction, settingsValuesForSuggestion)
@@ -117,6 +121,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val typedWordFirstOccurrenceWordInfo = suggestionsContainer.firstOrNull { it.word == capitalizedTypedWord }
         val firstOccurrenceOfTypedWordInSuggestions = SuggestedWordInfo.removeDupsAndTypedWord(capitalizedTypedWord, suggestionsContainer)
         makeFirstTwoSuggestionsNonEmoji(suggestionsContainer)
+        val tastaFirst = tastaRerank(wordComposer, capitalizedTypedWord.dropLast(trailingSingleQuotesCount), suggestionsContainer)
 
         val (allowsToBeAutoCorrected, hasAutoCorrection) = shouldBeAutoCorrected(
             trailingSingleQuotesCount,
@@ -133,7 +138,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             wordComposer,
             suggestionResults,
             firstOccurrenceOfTypedWordInSuggestions,
-            typedWordFirstOccurrenceWordInfo
+            typedWordFirstOccurrenceWordInfo,
+            tastaFirst
         )
         val typedWordInfo = SuggestedWordInfo(typedWordString, "", SuggestedWordInfo.MAX_SCORE,
             SuggestedWordInfo.KIND_TYPED, typedWordFirstOccurrenceWordInfo?.sourceDict ?: Dictionary.DICTIONARY_USER_TYPED,
@@ -192,7 +198,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         wordComposer: WordComposer,
         suggestionResults: SuggestionResults,
         firstOccurrenceOfTypedWordInSuggestions: Int,
-        typedWordInfo: SuggestedWordInfo?
+        typedWordInfo: SuggestedWordInfo?,
+        tastaFirst: Pair<String, Float>? = null
     ): Pair<Boolean, Boolean> {
         val consideredWord = typedWordString.dropLast(trailingSingleQuotesCount)
         val firstAndTypedEmptyInfos by lazy { getEmptyWordSuggestions() }
@@ -227,6 +234,22 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         }
         // Tasta: the user undid an autocorrection of this word often enough: leave it alone
         if (consideredWord.isNotEmpty() && ExcludedWords.isKeptAsTyped(consideredWord)) return false to false
+        // Tasta: no capitals the user did not type: never an acronym (cnd -> CND, It -> IT), and a real word
+        // is not capitalized into a name (you -> You, be -> Be). i -> I is a whitelist entry and stays.
+        if (firstSuggestionInContainer != null && consideredWord.length > 1
+                && !firstSuggestionInContainer.isKindOf(SuggestedWordInfo.KIND_WHITELIST)) {
+            val w = firstSuggestionInContainer.word
+            if (TastaRank.isAcronym(w) && !TastaRank.isAcronym(consideredWord) && !wordComposer.isAllUpperCase) return false to false
+            val typedIsReal = typedWordInfo != null && typedWordInfo.sourceDict.mDictType != Dictionary.TYPE_USER_TYPED
+            if (typedIsReal && w != consideredWord && w.equals(consideredWord, ignoreCase = true)) return false to false
+        }
+        // Tasta: a word capitalized by hand in the middle of a sentence (a name: Hans, Sami) is not respelled
+        // into another word with diacritics (Hâns, Să-mi); real typo fixes still happen
+        if (firstSuggestionInContainer != null && consideredWord.isNotEmpty() && consideredWord[0].isUpperCase()
+                && !wordComposer.wasAutoCapitalized() && typedWordInfo == null
+                && TastaText.isSpellingVariant(consideredWord, firstSuggestionInContainer.word)
+                && !consideredWord.equals(firstSuggestionInContainer.word, ignoreCase = true))
+            return false to false
         // Tasta: keep what the user typed when it is a real word (or a single letter, like Romanian "e" = "este").
         // Only respelling the same word is still allowed (sa -> să, i -> I, ill -> I'll), if the checks below agree.
         if (Settings.getValues().mKeepValidWords && firstSuggestionInContainer != null && consideredWord.isNotEmpty()) {
@@ -236,13 +259,35 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 return false to false
             // Tasta: typed without diacritics and the version with diacritics is clearly more common
             // (sa -> să, si -> și, in -> în), but not when both are common (ca / că)
-            if (isCorrectionEnabled && typedIsValid && wordComposer.isComposingWord && !wordComposer.isResumed
-                    && !wordComposer.hasDigits() && TastaText.strip(consideredWord) == consideredWord.lowercase()
-                    && TastaText.isDiacriticVariant(consideredWord, firstSuggestionInContainer.word)) {
-                val typedFreq = mDictionaryFacilitator.getMainDictFrequency(consideredWord.lowercase())
-                val variantFreq = mDictionaryFacilitator.getMainDictFrequency(firstSuggestionInContainer.word.lowercase())
-                if (variantFreq >= 0 && variantFreq - typedFreq.coerceAtLeast(0) >= DIACRITIC_FREQUENCY_MARGIN)
-                    return true to true
+            if (typedIsValid && TastaText.isDiacriticVariant(consideredWord, firstSuggestionInContainer.word)) {
+                // Both are real words (familia sa / să vină, rusa / rusă). The previous word decides: what it
+                // predicts (word pairs) wins. Without such evidence, a word that only differs in a final a/ă
+                // (Romanian article: casa = the house, casă = a house) is not changed for someone who types
+                // diacritics: their "a" was meant. Someone who never types them gets the more common form.
+                val ctxVariant = firstAndTypedEmptyInfos.first
+                val ctxTyped = firstAndTypedEmptyInfos.second
+                val contextPrefersTyped = ctxTyped != null && (ctxVariant == null || ctxTyped.score >= ctxVariant.score)
+                val contextPrefersVariant = ctxVariant != null && (ctxTyped == null || ctxVariant.score > ctxTyped.score)
+                if (contextPrefersTyped) return false to false
+                if (!contextPrefersVariant && typesDiacritics() && TastaText.differsOnlyInFinalA(consideredWord, firstSuggestionInContainer.word))
+                    return false to false
+                // typed without diacritics and the version with diacritics is clearly more common
+                // (sa -> să, si -> și, in -> în), but not when both are common (ca / că)
+                if (isCorrectionEnabled && wordComposer.isComposingWord && !wordComposer.isResumed
+                        && !wordComposer.hasDigits() && TastaText.strip(consideredWord) == consideredWord.lowercase()) {
+                    if (contextPrefersVariant) return true to true
+                    // "in": în in a Romanian sentence, in in an English one
+                    val typedFreq = mDictionaryFacilitator.getFrequencyInTypedLanguage(consideredWord.lowercase())
+                    val variantFreq = mDictionaryFacilitator.getMainDictFrequency(firstSuggestionInContainer.word.lowercase())
+                    // a common word in the other language only gives way to a common variant:
+                    // in -> în, but not is -> îs, has -> hâș, out -> ouț, I -> Î
+                    val anyFreq = maxOf(mDictionaryFacilitator.getMainDictFrequency(consideredWord.lowercase()),
+                        mDictionaryFacilitator.getMainDictFrequency(consideredWord.lowercase().replaceFirstChar { it.uppercaseChar() }))
+                    if (variantFreq >= 0 && variantFreq - typedFreq.coerceAtLeast(0) >= DIACRITIC_FREQUENCY_MARGIN
+                            && variantFreq >= anyFreq - DIACRITIC_FREQUENCY_MARGIN)
+                        return true to true
+                }
+                return false to false
             }
         }
         // If correction is not enabled, we never auto-correct. This is for example for when
@@ -271,7 +316,13 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 // mFirstSuggestionExceedsConfidenceThreshold is always set to false, so currently this branch is useless
                 return true to true
             }
-            if (!AutoCorrectionUtils.suggestionExceedsThreshold(firstSuggestion, consideredWord, mAutoCorrectionThreshold)) {
+            // Tasta: the re-ranked score (see TastaRank) decides when it was computed for this suggestion
+            val exceedsThreshold = if (tastaFirst != null && tastaFirst.first == firstSuggestion.word)
+                    firstSuggestion.isKindOf(SuggestedWordInfo.KIND_WHITELIST) || (firstSuggestion.isAppropriateForAutoCorrection
+                        && tastaFirst.second >= mAutoCorrectionThreshold *
+                            (if (consideredWord.first().isUpperCase() && !wordComposer.wasAutoCapitalized()) TastaRank.NAME_THRESHOLD_FACTOR else 1f))
+                else AutoCorrectionUtils.suggestionExceedsThreshold(firstSuggestion, consideredWord, mAutoCorrectionThreshold)
+            if (!exceedsThreshold) {
                 // Score is too low for autocorrect
                 // todo: maybe also do something here depending on ngram context?
                 return true to false
@@ -289,6 +340,9 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                     return true to false
                 }
                 if (firstSuggestion.sourceDict.mLocale !== typedWordInfo.sourceDict.mLocale) {
+                    // Tasta: a fixed replacement from the other language that tastaRerank let through (im -> I'm)
+                    if (firstSuggestion.isKindOf(SuggestedWordInfo.KIND_WHITELIST) && tastaFirst?.first == firstSuggestion.word)
+                        return true to true
                     // dict locale different -> return the better match
                     return true to (dictLocale == firstSuggestion.sourceDict.mLocale)
                 }
@@ -309,6 +363,51 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             }
         }
         return allowsToBeAutoCorrected to hasAutoCorrection
+    }
+
+    /**
+     * Tasta: moves the best correction (by [TastaRank.score]) to the front of [suggestions].
+     * Returns that word and its score, or null if nothing was ranked.
+     */
+    private fun tastaRerank(wordComposer: WordComposer, typed: String, suggestions: ArrayList<SuggestedWordInfo>): Pair<String, Float>? {
+        if (!wordComposer.isComposingWord || wordComposer.isResumed || wordComposer.isBatchMode || typed.length < 2) return null
+        val first = suggestions.firstOrNull() ?: return null
+        if (first.isKindOf(SuggestedWordInfo.KIND_SHORTCUT) && !first.isEmoji) return null // the user's own text shortcut
+        var bestIndex = -1
+        var best = Float.NEGATIVE_INFINITY
+        var firstIndex = -1
+        var firstScore = 0f
+        var ruleApplied = false
+        var ranked = 0
+        // typed in lowercase, without shift: capitals in a candidate come from the dictionary, not from the user
+        val plainLowercase = typed.none { it.isUpperCase() } && !wordComposer.wasShiftedNoLock() && !wordComposer.isAllUpperCase
+        // two languages: a fixed replacement from the other language (il -> I'll) gives way when the language
+        // being typed has its own spelling of the same word (îl); without one (im) it applies (I'm)
+        val preferredLanguage = (mDictionaryFacilitator.preferredLocale ?: mDictionaryFacilitator.currentLocale)?.language?.takeIf { lang ->
+            suggestions.any { !it.word.equals(typed, ignoreCase = true) && TastaText.strip(it.word) == typed.lowercase()
+                && it.sourceDict.mLocale?.language == lang }
+        }
+        for ((i, info) in suggestions.withIndex()) {
+            if (ranked >= TastaRank.CANDIDATES) break
+            if (info.isEmoji || info.isKindOf(SuggestedWordInfo.KIND_SHORTCUT) || info.word.contains(' ') || info.score <= 0) continue
+            // the typed word itself is not ranked, but a version of it with capitals the user did not type is (Maine, CND)
+            if (info.word.equals(typed, ignoreCase = true) && !(TastaRank.isAcronym(info.word) && !TastaRank.isAcronym(typed))
+                && !(plainLowercase && TastaRank.addsCapital(typed, info.word))) continue
+            ranked++
+            val normalized = BinaryDictionaryUtils.calcNormalizedScore(typed, info.word, info.score)
+            val otherLanguageFix = info.isKindOf(SuggestedWordInfo.KIND_WHITELIST) && preferredLanguage != null
+                && info.sourceDict.mLocale != null && info.sourceDict.mLocale.language != preferredLanguage
+            val score = if (otherLanguageFix) -9f
+                else TastaRank.score(typed, info.word, normalized, mDictionaryFacilitator.getMainDictFrequency(info.word.lowercase()), plainLowercase)
+            if (score != normalized) ruleApplied = true
+            if (firstIndex < 0) { firstIndex = i; firstScore = score }
+            if (score > best) { best = score; bestIndex = i }
+        }
+        // no Tasta rule matched any candidate: keep the decoder's order
+        if (bestIndex < 0 || !ruleApplied) return if (firstIndex == 0) suggestions[0].word to firstScore else null
+        // never in front of the typed word itself (in any case): "but" stays ahead of "buy"
+        if (bestIndex > firstIndex) suggestions.add(firstIndex, suggestions.removeAt(bestIndex))
+        return suggestions[firstIndex].word to best
     }
 
     // Retrieves suggestions for the batch input
@@ -423,6 +522,10 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         private val TAG: String = Suggest::class.java.simpleName
         /** Tasta: how much more frequent (0-255 scale) a diacritic spelling must be to replace the typed one */
         private const val DIACRITIC_FREQUENCY_MARGIN = 15
+        /** how long a typed diacritic counts as "this person types diacritics" */
+        private const val TYPES_DIACRITICS_MS = 30 * 60 * 1000L
+        @Volatile private var lastTypedDiacriticAt = 0L
+        private fun typesDiacritics() = System.currentTimeMillis() - lastTypedDiacriticAt < TYPES_DIACRITICS_MS
 
         // Session id for {@link #getSuggestedWords(WordComposer,String,ProximityInfo,boolean,int)}.
         // We are sharing the same ID between typing and gesture to save RAM footprint.

@@ -41,9 +41,10 @@ private data object ExControls : ExRow
 private data class ExHeader(val res: Int) : ExRow
 private data class ExWord(val word: String, val entry: ExcludedWords.Entry) : ExRow
 private data class ExPending(val word: String, val count: Int) : ExRow
+private data class ExKept(val word: String, val entry: ExcludedWords.Kept) : ExRow
 private data object ExEmpty : ExRow
 
-/** Settings > Text correction > Excluded words */
+/** Settings > Text correction > Kept and excluded words */
 @Composable
 fun ExcludedWordsScreen(onClickBack: () -> Unit) {
     val ctx = LocalContext.current
@@ -64,17 +65,23 @@ fun ExcludedWordsScreen(onClickBack: () -> Unit) {
             if (version < 0) return@SearchScreen emptyList<ExRow>() // read version so the list refreshes
             val excluded = ExcludedWords.all().map { ExWord(it.key, it.value) }
             val pending = ExcludedWords.pending().map { ExPending(it.key, it.value) }
+            val kept = ExcludedWords.kept().map { ExKept(it.key, it.value) }
             if (term.isNotEmpty())
-                return@SearchScreen excluded.filter { it.word.contains(term, true) } +
-                        pending.filter { it.word.contains(term, true) }
+                return@SearchScreen kept.filter { it.word.contains(term, true) } +
+                        pending.filter { it.word.contains(term, true) } +
+                        excluded.filter { it.word.contains(term, true) }
             buildList {
                 add(ExControls)
-                add(ExHeader(R.string.tasta_excluded_words_list))
-                if (excluded.isEmpty()) add(ExEmpty) else addAll(excluded)
+                if (kept.isNotEmpty()) {
+                    add(ExHeader(R.string.tasta_kept_words_list))
+                    addAll(kept)
+                }
                 if (pending.isNotEmpty()) {
                     add(ExHeader(R.string.tasta_excluded_words_pending))
                     addAll(pending)
                 }
+                add(ExHeader(R.string.tasta_excluded_words_list))
+                if (excluded.isEmpty()) add(ExEmpty) else addAll(excluded)
             }
         },
         itemContent = { row ->
@@ -108,8 +115,10 @@ fun ExcludedWordsScreen(onClickBack: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
+                is ExKept -> WordLine(row.word, row.entry.correctedTo?.let {
+                    pluralStringResource(R.plurals.tasta_kept_reason, row.entry.count, row.entry.count, it)
+                } ?: stringResource(R.string.tasta_kept_manual)) { selected = row }
                 is ExWord -> WordLine(row.word, when (row.entry.reason) {
-                    ExcludedWords.REASON_UNDONE -> pluralStringResource(R.plurals.tasta_reason_undone, row.entry.count, row.entry.count)
                     ExcludedWords.REASON_REMOVED -> stringResource(R.string.tasta_reason_removed)
                     else -> stringResource(R.string.tasta_reason_manual)
                 }) { selected = row }
@@ -134,11 +143,17 @@ fun ExcludedWordsScreen(onClickBack: () -> Unit) {
         )
         is ExPending -> ConfirmationDialog(
             onDismissRequest = { selected = null },
-            onConfirmed = { ExcludedWords.add(ctx, row.word, ExcludedWords.REASON_MANUAL) },
-            confirmButtonText = stringResource(R.string.tasta_exclude_now),
+            onConfirmed = { ExcludedWords.keep(ctx, row.word) },
+            confirmButtonText = stringResource(R.string.tasta_keep_now),
             neutralButtonText = stringResource(R.string.tasta_reset_count),
             onNeutral = { ExcludedWords.forgetPending(ctx, row.word) },
             content = { Text(row.word) }
+        )
+        is ExKept -> ConfirmationDialog(
+            onDismissRequest = { selected = null },
+            onConfirmed = { ExcludedWords.unkeep(ctx, row.word) },
+            confirmButtonText = stringResource(R.string.tasta_correct_again),
+            content = { Text(stringResource(R.string.tasta_correct_again_question, row.word)) }
         )
         else -> {}
     }

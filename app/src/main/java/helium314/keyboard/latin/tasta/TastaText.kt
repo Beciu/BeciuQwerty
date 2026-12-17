@@ -20,6 +20,15 @@ object TastaText {
         return t != s && strip(t) == strip(s)
     }
 
+    /** true if the two words differ only in a final a / ă (Romanian: casa = the house, casă = a house) */
+    @JvmStatic
+    fun differsOnlyInFinalA(a: String, b: String): Boolean {
+        val x = a.lowercase(Locale.ROOT)
+        val y = b.lowercase(Locale.ROOT)
+        if (x.length != y.length || x.length < 3 || x.dropLast(1) != y.dropLast(1)) return false // sa / să: frequency decides
+        return setOf(x.last(), y.last()) == setOf('a', 'ă')
+    }
+
     /** true if [suggestion] is the same word as [typed], spelled with other case, diacritics or apostrophes
      *  (i -> I, ill -> I'll, sa -> să), so replacing it does not change which word the user meant */
     @JvmStatic

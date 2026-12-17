@@ -40,4 +40,14 @@ class TastaTextTest {
         assertEquals("t", TastaText.strip("ț"))
         assertEquals("maine", TastaText.strip("Mâine"))
     }
+
+    @Test
+    fun finalArticleAIsAmbiguous() {
+        assertTrue(TastaText.differsOnlyInFinalA("rusa", "rusă"))
+        assertTrue(TastaText.differsOnlyInFinalA("Casă", "casa"))
+        assertFalse(TastaText.differsOnlyInFinalA("sa", "să")) // short words: frequency decides
+        assertFalse(TastaText.differsOnlyInFinalA("si", "și"))
+        assertFalse(TastaText.differsOnlyInFinalA("mama", "mamăă")) // different length
+        assertFalse(TastaText.differsOnlyInFinalA("tara", "țară")) // more than the last letter
+    }
 }

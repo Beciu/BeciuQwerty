@@ -590,8 +590,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         return isValidWord(word, DictionaryFacilitator.ALL_DICTIONARY_TYPES, dictionaryGroups[0])
     }
 
+    /** Tasta: with several languages, the frequency in the language where the word is most common */
     override fun getMainDictFrequency(word: String): Int =
-        dictionaryGroups[0].getDict(Dictionary.TYPE_MAIN)?.getFrequency(word) ?: -1
+        dictionaryGroups.maxOfOrNull { it.getDict(Dictionary.TYPE_MAIN)?.getFrequency(word) ?: -1 } ?: -1
 
     // todo: move into dictionaryGroup?
     private fun isValidWord(word: String, dictionariesToCheck: Array<String>, dictionaryGroup: DictionaryGroup): Boolean {
@@ -611,6 +612,21 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         for (dictionaryGroup in dictionaryGroups) {
             dictionaryGroup.getSubDict(Dictionary.TYPE_USER_HISTORY)?.clear()
         }
+    }
+
+    override fun getPreferredLocale(): Locale? {
+        if (dictionaryGroups.size < 2) return null
+        val preferred = currentlyPreferredDictionaryGroup
+        return if (dictionaryGroups.all { it === preferred || it.confidence < preferred.confidence }) preferred.locale else null
+    }
+
+    override fun getFrequencyInTypedLanguage(word: String): Int {
+        val preferred = preferredLocale ?: return getMainDictFrequency(word)
+        val dict = dictionaryGroups.first { it.locale == preferred }.getDict(Dictionary.TYPE_MAIN)
+        // also as a name or "I": the English dictionary has "I", not "i"
+        val freq = maxOf(dict?.getFrequency(word) ?: -1,
+            dict?.getFrequency(word.replaceFirstChar { it.titlecase(preferred) }) ?: -1)
+        return if (freq >= 0) freq else getMainDictFrequency(word)
     }
 
     override fun localesAndConfidences(): String? {
@@ -777,7 +793,7 @@ private class DictionaryGroup(
     }
 
     fun getWeightForLocale(groups: List<DictionaryGroup>, isGesturing: Boolean) =
-        getWeightForLocale(groups, if (isGesturing) 0.05f else 0.15f)
+        getWeightForLocale(groups, if (isGesturing) 0.05f else helium314.keyboard.latin.tasta.TastaTune.localeStep)
 
     // might need some more tuning
     fun getWeightForLocale(groups: List<DictionaryGroup>, step: Float): Float {

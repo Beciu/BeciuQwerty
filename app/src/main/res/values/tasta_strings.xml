@@ -6,23 +6,25 @@
     <string name="tasta_keep_valid_words_summary">Don\'t replace a word that is in the dictionary or a single letter (like \"e\") with a different word. Adding diacritics (sa → să) is still allowed when the sentence asks for it.</string>
 
     <!-- Excluded words -->
-    <string name="tasta_excluded_words">Excluded words</string>
-    <string name="tasta_excluded_words_summary">Words that are never suggested or used by autocorrect</string>
-    <string name="tasta_excluded_words_explanation">An excluded word is never suggested, predicted or used to correct you. You can still type it yourself. A word is excluded when you undo its autocorrection (backspace right after it) several times, when you remove it from the suggestion bar (touch and hold, then the bin), or when you add it here.</string>
+    <string name="tasta_excluded_words">Kept and excluded words</string>
+    <string name="tasta_excluded_words_summary">Words autocorrect leaves alone, and words that are never suggested</string>
+    <string name="tasta_excluded_words_explanation">A kept word is never autocorrected. A word you type is kept when you undo its correction several times (backspace right after it, or tap ↶ in the suggestion bar). One undo already keeps it until the keyboard restarts. The word it was corrected to is still suggested for other words.\n\nAn excluded word is never suggested, predicted or used to correct you. You can still type it yourself. To exclude a word, remove it from the suggestion bar (touch and hold, then the bin) or add it here.</string>
     <string name="tasta_excluded_words_list">Excluded</string>
-    <string name="tasta_excluded_words_pending">Undone, not excluded yet</string>
+    <string name="tasta_kept_words_list">Never autocorrected</string>
+    <string name="tasta_excluded_words_pending">Undone, still autocorrected</string>
     <string name="tasta_excluded_words_none">No excluded words yet.</string>
-    <string name="tasta_learn_from_undo">Exclude words you keep undoing</string>
-    <string name="tasta_learn_from_undo_summary">Count each autocorrection you undo with backspace</string>
-    <string name="tasta_undo_threshold">Exclude after</string>
+    <string name="tasta_learn_from_undo">Stop correcting words you keep undoing</string>
+    <string name="tasta_learn_from_undo_summary">Count each autocorrection you undo</string>
+    <string name="tasta_undo_threshold">Stop correcting after</string>
     <plurals name="tasta_undo_times">
         <item quantity="one">%d undo</item>
         <item quantity="other">%d undos</item>
     </plurals>
-    <plurals name="tasta_reason_undone">
-        <item quantity="one">Undone %d time</item>
-        <item quantity="other">Undone %d times</item>
+    <plurals name="tasta_kept_reason">
+        <item quantity="one">Corrected to \"%2$s\", undone %1$d time</item>
+        <item quantity="other">Corrected to \"%2$s\", undone %1$d times</item>
     </plurals>
+    <string name="tasta_kept_manual">Kept by you</string>
     <plurals name="tasta_pending_undone">
         <item quantity="one">Undone %1$d of %2$d times</item>
         <item quantity="other">Undone %1$d of %2$d times</item>
@@ -30,11 +32,13 @@
     <string name="tasta_reason_removed">Removed from the suggestion bar</string>
     <string name="tasta_reason_manual">Added by you</string>
     <string name="tasta_exclude_word">Exclude a word</string>
-    <string name="tasta_exclude_now">Exclude now</string>
+    <string name="tasta_keep_now">Never correct it</string>
+    <string name="tasta_correct_again">Correct again</string>
+    <string name="tasta_correct_again_question">Let autocorrect change \"%s\" again?</string>
     <string name="tasta_reset_count">Reset count</string>
     <string name="tasta_allow_again">Allow again</string>
     <string name="tasta_allow_again_question">Allow \"%s\" in suggestions and autocorrect again?</string>
-    <string name="tasta_word_excluded_toast">\"%s\" won\'t be suggested any more. Change this in Settings → Text correction → Excluded words.</string>
+    <string name="tasta_word_kept_toast">\"%s\" won\'t be autocorrected any more. Change this in Settings → Text correction → Kept and excluded words.</string>
     <string name="gif" tools:keep="@string/gif">GIFs and stickers</string>
     <!-- GIFs -->
     <string name="tasta_gif_tab_gifs">GIFs</string>

@@ -6,7 +6,9 @@ import android.graphics.ImageDecoder
 import android.graphics.drawable.AnimatedImageDrawable
 import android.os.Build
 import android.os.Bundle
+import android.text.InputType
 import android.util.Log
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -23,6 +25,18 @@ class TestPadActivity : Activity() {
         val status = TextView(this).apply { text = if (acceptImages) "accepts images" else "text only" }
         val image = ImageView(this)
         val edit = EditText(this).apply { hint = "type here"; minLines = 2 }
+        if (intent.getBooleanExtra("bench", false)) {
+            // typing benchmark: multi-line, sentence caps, autocorrect, and no learning so runs repeat exactly
+            edit.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+            edit.imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+            edit.maxLines = 6
+            if (intent.getBooleanExtra("plain", false)) {
+                // a field that asks for nothing: one line, no autocorrect flag (like most search boxes)
+                edit.inputType = InputType.TYPE_CLASS_TEXT
+                edit.maxLines = 1
+            }
+        }
         if (acceptImages) {
             ViewCompat.setOnReceiveContentListener(edit, arrayOf("image/*")) { _, payload ->
                 val split = payload.partition { it.uri != null }

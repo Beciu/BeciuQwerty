@@ -97,7 +97,7 @@ object GifApi {
         try {
             conn.connectTimeout = 8000
             conn.readTimeout = 10000
-            conn.setRequestProperty("User-Agent", "Tasta-Keyboard/1.0 (Android; FOSS)")
+            conn.setRequestProperty("User-Agent", "BeciuQwerty/1.0 (Android; FOSS)")
             conn.setRequestProperty("Accept", "application/json")
             val code = conn.responseCode
             if (code != 200) {
